@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA Report · {{TITLE_PROJECT}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<style>
+:root{
+  --ink:#172033;--ink-2:#47526a;--ink-3:#6f7a90;
+  --paper:#f3f5f9;--panel:#ffffff;--panel-2:#f7f8fb;--line:#e1e6ee;--line-2:#cfd6e2;
+  --brand:#464de5;--brand-soft:#eceeff;
+  --pass:#1b7f52;--pass-soft:#e3f4ec;
+  --fail:#c9302a;--fail-soft:#fde9e7;
+  --unclear:#9c6800;--unclear-soft:#fdf2d9;
+  --skip:#6f7a90;--skip-soft:#eef0f4;
+  --shadow:0 1px 2px rgba(23,32,51,.05),0 4px 14px rgba(23,32,51,.04);
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --ink:#e6eaf2;--ink-2:#b3bccd;--ink-3:#8b95a8;
+  --paper:#0f131b;--panel:#171c26;--panel-2:#1c2230;--line:#262e3d;--line-2:#33405a;
+  --brand:#9599ff;--brand-soft:#23264a;
+  --pass:#4fd08f;--pass-soft:#14301f;--fail:#ff8077;--fail-soft:#3a1716;
+  --unclear:#f0be4c;--unclear-soft:#33270e;--skip:#98a2b6;--skip-soft:#232a37;
+  --shadow:none;
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+a{color:var(--brand)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.mono{font-family:var(--mono);font-size:13px}
+
+/* header */
+header.top{background:var(--panel);border-bottom:1px solid var(--line)}
+.top .wrap{padding-top:28px;padding-bottom:22px}
+.eyebrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;color:var(--ink-3);font-size:14px}
+.eyebrow b{color:var(--ink-2);font-weight:600}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(24px,3.2vw,34px);line-height:1.2;letter-spacing:-.01em;margin:8px 0 14px}
+.verdict-line{display:flex;gap:22px;flex-wrap:wrap;align-items:baseline;font-size:16px;color:var(--ink-2)}
+.verdict-line strong{font-family:var(--display);font-size:26px;font-weight:700;color:var(--ink);margin-right:5px;font-variant-numeric:tabular-nums}
+.verdict-line .fail strong{color:var(--fail)}.verdict-line .unclear strong{color:var(--unclear)}.verdict-line .pass strong{color:var(--pass)}
+.envs{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.env{display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--panel-2);border-radius:10px;padding:6px 10px;font-size:14px;max-width:100%}
+.env .name{font-weight:600}
+.env a{color:var(--ink-2);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:48ch;font-family:var(--mono);font-size:13px}
+.env a:hover{color:var(--brand);text-decoration:underline}
+
+/* downloads, top right */
+.top .wrap{position:relative}
+.downloads{position:absolute;top:24px;right:20px;display:flex;gap:8px}
+.dl{display:inline-flex;align-items:center;gap:8px;border-radius:10px;padding:9px 14px;font-weight:600;font-size:14px;text-decoration:none;border:1px solid var(--line-2);background:var(--panel);color:var(--ink);white-space:nowrap}
+.dl:hover{border-color:var(--brand);color:var(--brand)}
+.dl.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.dl.primary:hover{filter:brightness(1.08);color:#fff}
+.dl svg{width:16px;height:16px}
+.top h1{padding-right:330px}
+@media screen and (max-width:820px){.downloads{position:static;margin-bottom:14px}.top h1{padding-right:0}}
+.print-only{display:none}
+
+/* run strip (signature): every step as a tick, in run order */
+.strip{margin-top:22px}
+.strip-label{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--ink-3);margin-bottom:6px}
+.legend{display:flex;gap:12px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.ticks{display:flex;gap:2px;height:32px;align-items:stretch}
+.tick{flex:1 1 0;min-width:3px;border:0;padding:0;border-radius:3px;cursor:pointer;background:var(--pass);opacity:.45;transition:opacity .12s,transform .12s}
+.tick.fail{background:var(--fail);opacity:1}.tick.unclear{background:var(--unclear);opacity:1}.tick.skipped{background:var(--skip);opacity:.55}
+.tick:hover,.tick:focus-visible{opacity:1;transform:scaleY(1.15)}
+.tick.page-start{margin-left:6px}
+.strip-groups{display:flex;gap:2px;margin-top:5px;font-size:12px;color:var(--ink-3)}
+.strip-groups span{flex:1 1 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-top:2px solid var(--line-2);padding-top:3px}
+
+/* tabs */
+nav.tabs{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+.tab{border:0;background:none;padding:14px 14px 12px;font-weight:500;color:var(--ink-2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--brand)}
+.tab .count{display:inline-block;margin-left:6px;font-size:13px;padding:0 8px;border-radius:999px;background:var(--skip-soft);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.tab .count.bad{background:var(--fail-soft);color:var(--fail)}
+main{padding:26px 0 80px}
+
+/* toolbar */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.search{flex:1 1 280px;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line-2);border-radius:10px;padding:0 12px;color:var(--ink-3)}
+.search input{flex:1;border:0;background:none;color:var(--ink);font:inherit;padding:10px 0;outline:none;min-width:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line-2);background:var(--panel);border-radius:999px;padding:6px 13px;font-size:14px;cursor:pointer;color:var(--ink-2)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+.chip .n{font-variant-numeric:tabular-nums;opacity:.75;margin-left:5px}
+
+/* verdict marks */
+.v{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.v::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.v.pass{color:var(--pass);background:var(--pass-soft)}.v.fail{color:var(--fail);background:var(--fail-soft)}
+.v.unclear{color:var(--unclear);background:var(--unclear-soft)}.v.skipped{color:var(--skip);background:var(--skip-soft)}
+.tag{display:inline-block;font-size:13px;color:var(--ink-2);background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:1px 8px;white-space:nowrap}
+.tag.brand{color:var(--brand);background:var(--brand-soft);border-color:transparent}
+.note{color:var(--ink-3);font-size:14px;margin:0 0 14px}
+
+/* problems */
+.problem{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:22px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--fail);border-radius:14px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.problem.unclear{border-left-color:var(--unclear)}
+.problem h3{font-family:var(--display);font-size:20px;font-weight:600;margin:8px 0 8px;line-height:1.3}
+.problem .why{margin:0 0 10px;font-size:16px}
+.problem .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;color:var(--ink-3);font-size:13px}
+.problem .expect{font-size:14px;color:var(--ink-2);margin:0 0 14px}
+.btn{border:1px solid var(--line-2);background:var(--panel);border-radius:8px;padding:5px 12px;font-size:14px;cursor:pointer}
+.btn:hover{border-color:var(--brand);color:var(--brand)}
+.allgood{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:44px 24px;text-align:center}
+.allgood h2{font-family:var(--display);margin:0 0 6px;color:var(--pass)}
+
+/* screenshots */
+.shot{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel-2);cursor:zoom-in;padding:0;width:100%;align-self:start}
+.shot img{display:block;width:100%;height:auto;max-height:280px;object-fit:cover;object-position:top}
+
+/* steps */
+.group{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden;box-shadow:var(--shadow)}
+.group-head{width:100%;display:flex;gap:12px;align-items:center;border:0;background:none;padding:15px 18px;cursor:pointer;text-align:left}
+.group-head:hover{background:var(--panel-2)}
+.group-head .gname{font-weight:600;font-size:16px;flex:1;min-width:0}
+.group-head .gpage{font-size:13px;color:var(--ink-3);font-family:var(--mono);font-weight:400;margin-left:6px}
+.mini{display:flex;height:8px;width:120px;border-radius:4px;overflow:hidden;background:var(--skip-soft);flex:none}
+.mini i{display:block;height:100%}
+.mini .p{background:var(--pass)}.mini .f{background:var(--fail)}.mini .u{background:var(--unclear)}.mini .s{background:var(--skip)}
+.gcount{font-size:14px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.gcount .bad{color:var(--fail);font-weight:600}
+.chev{transition:transform .15s;color:var(--ink-3);flex:none}
+[aria-expanded=true] > .chev{transform:rotate(90deg)}
+.step{border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) 168px;align-items:center}
+.step > .step-body{grid-column:1/-1}
+.thumb{margin:8px 18px 8px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;padding:0;background:var(--panel-2);cursor:zoom-in;height:84px;width:150px}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left}
+.thumb:hover{border-color:var(--brand)}
+.step-row{width:100%;display:grid;grid-template-columns:44px 104px minmax(0,1fr) auto 16px;gap:14px;align-items:center;border:0;background:none;padding:12px 18px;cursor:pointer;text-align:left}
+.step-row:hover{background:var(--panel-2)}
+.step-row .n{font-family:var(--mono);font-size:13px;color:var(--ink-3)}
+.step-row .label{min-width:0}
+.step-row .label b{font-weight:500;display:block}
+.step-row .label small{display:block;color:var(--ink-2);font-size:14px;line-height:1.45;margin-top:2px}
+.step-row .t{font-family:var(--mono);font-size:13px;color:var(--ink-3);white-space:nowrap;text-align:right}
+.step.flash > .step-row{animation:flash 1.6s ease-out}
+@keyframes flash{0%{background:var(--brand-soft)}100%{background:transparent}}
+.step-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:22px;padding:4px 18px 20px 76px}
+.kv{display:grid;grid-template-columns:100px minmax(0,1fr);gap:6px 14px;font-size:14px;margin:0 0 12px}
+.picked{display:flex;flex-direction:column;gap:6px}.lbl-sm{font-size:12px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em}
+.kv dt{color:var(--ink-3)}.kv dd{margin:0;word-break:break-word}
+details.log{margin:8px 0;font-size:14px}
+details.log > summary{cursor:pointer;color:var(--ink-2);font-weight:500}
+details.log ul{margin:6px 0 0;padding-left:18px;font-family:var(--mono);font-size:13px;color:var(--ink-2);word-break:break-all}
+
+/* API */
+.api-summary{display:flex;gap:32px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin-bottom:14px;box-shadow:var(--shadow)}
+.api-summary div{display:flex;flex-direction:column}
+.api-summary b{font-family:var(--display);font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.api-summary span{font-size:13.5px;color:var(--ink-3)}
+.api-summary .bad b{color:var(--fail)}
+h2.sec{font-family:var(--display);font-size:20px;font-weight:600;margin:30px 0 6px}
+.table{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.thead,.trow{display:grid;gap:14px;align-items:center;padding:11px 18px}
+.thead{font-size:13px;color:var(--ink-3);font-weight:600;border-bottom:1px solid var(--line);background:var(--panel-2)}
+.thead button{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.thead button:hover{color:var(--ink)}
+.thead button[data-dir=desc]::after{content:" ↓"}.thead button[data-dir=asc]::after{content:" ↑"}
+.trow + .trow{border-top:1px solid var(--line)}
+.ep .thead,.ep .trow{grid-template-columns:minmax(0,1fr) 60px 170px minmax(150px,250px) 60px}
+.calls .thead,.calls .trow{grid-template-columns:56px 118px 62px minmax(210px,250px) minmax(0,1fr)}
+.call + .call{border-top:1px solid var(--line)}
+.call > .trow{border:0;width:100%;background:none;cursor:pointer;text-align:left}
+.call > .trow:hover{background:var(--panel-2)}
+.url{font-family:var(--mono);font-size:13px;line-height:1.5;word-break:break-all;color:var(--ink)}
+a.url{color:var(--ink);text-decoration:none}a.url:hover{color:var(--brand);text-decoration:underline}
+.url .q{color:var(--ink-3)}
+.bar{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:13px;white-space:nowrap}
+.bar i{display:block;height:7px;border-radius:4px;background:var(--pass);min-width:3px;flex:none}
+.bar.slow i{background:var(--unclear)}.bar.very i{background:var(--fail)}
+.status{font-family:var(--mono);font-size:13px;font-weight:500;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.status.ok{color:var(--pass);background:var(--pass-soft)}.status.err{color:var(--fail);background:var(--fail-soft)}.status.other{color:var(--skip);background:var(--skip-soft)}
+.call-body{padding:2px 18px 18px}
+.call-body pre{margin:6px 0 10px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:14px;font:13px/1.6 var(--mono);max-height:380px;overflow:auto;white-space:pre-wrap;word-break:break-all;color:var(--ink)}
+.call-body .lbl{font-size:13px;color:var(--ink-3);margin-top:10px;display:flex;gap:10px;align-items:center}
+.more{display:block;margin:14px auto 0}
+
+/* failed-API accordion */
+.acc{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:18px}
+.acc-title{display:flex;gap:10px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--panel-2);font-weight:600}
+.acc-title .n{font-family:var(--display);font-size:18px;color:var(--fail)}
+.acc-title.ok .n{color:var(--pass)}
+.acc details{border-top:1px solid var(--line)}
+.acc details:first-of-type{border-top:0}
+.acc summary{list-style:none;display:grid;grid-template-columns:18px auto auto auto minmax(0,1fr);gap:12px;align-items:center;padding:13px 18px;cursor:pointer}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary:hover{background:var(--panel-2)}
+.acc summary .chev{transition:transform .15s}
+.acc details[open] > summary .chev{transform:rotate(90deg)}
+.acc details[open] > summary{background:var(--fail-soft)}
+.acc .acc-body{padding:4px 18px 18px 48px}
+.acc .acc-body pre{margin:6px 0 10px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:14px;font:13px/1.6 var(--mono);max-height:420px;overflow:auto;white-space:pre-wrap;word-break:break-all;color:var(--ink)}
+.acc .lbl{font-size:13px;color:var(--ink-3);margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.acc .empty{padding:16px 18px;color:var(--ink-2)}
+@media screen and (max-width:820px){.acc summary{grid-template-columns:18px auto 1fr}.acc summary .url{grid-column:1/-1}.acc .acc-body{padding-left:18px}}
+
+/* notes */
+.notes{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 22px 8px 40px}
+.notes li{margin:10px 0}
+
+/* check tiles */
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0 0 18px}
+.check{display:flex;flex-direction:column;gap:2px;text-align:left;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--pass);border-radius:10px;padding:9px 12px;cursor:pointer;font:inherit;color:var(--ink)}
+.check:hover{background:var(--panel-2)}
+.check b{font-size:14px}.check span{font-size:12.5px;color:var(--ink-3)}
+.check.fail{border-top-color:var(--fail)}.check.unclear{border-top-color:var(--unclear)}.check.skip{border-top-color:var(--skip)}
+/* grouped problems */
+.problem .strip{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.problem .strip .thumb{margin:0;width:64px;height:42px;border-radius:6px}
+.problem .times{font-family:var(--display);font-weight:700;font-size:13px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:999px;padding:1px 9px}
+.problem details.log{margin:0 0 12px}
+ul.same{margin:6px 0 0;padding-left:18px;font-size:14px;max-height:240px;overflow:auto}
+.linkish{background:none;border:0;padding:0;color:var(--brand);cursor:pointer;font:inherit;text-decoration:underline}
+.muted{color:var(--ink-3);font-weight:400}
+/* UI values and fields tables */
+.rich{margin:10px 0;overflow-x:auto}
+.uicomp{border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0 20px;background:var(--card, #fff)}
+.uihead{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}.uihead h3{margin:0;font-size:16px}
+.uitop{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin-bottom:12px}
+.uitop .shot{flex:1 1 420px;max-width:760px;background:repeating-conic-gradient(#f3f4f6 0 25%,#fff 0 50%) 0 0/12px 12px;border-radius:6px;padding:8px}
+.uitop .shot img{max-width:100%;display:block;margin:auto}
+.uitop dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13px}
+.uitop dt{color:var(--ink-3)}.uitop dd{margin:0;font:12.5px var(--mono);color:var(--ink-2)}
+.swc{display:inline-flex;align-items:center;gap:6px;font:12.5px var(--mono)}
+.swc .sw{margin:0;vertical-align:0}
+.uicomp .badge{display:inline-block;min-width:18px;height:18px;border-radius:9px;background:#ea580c;color:#fff;font:700 11px/18px system-ui;text-align:center;padding:0 4px}
+.uicomp .uitab{display:block;overflow-x:auto}
+pre.json{font:12.5px/1.55 var(--mono);white-space:pre-wrap;word-break:break-word;max-height:480px;overflow:auto}
+pre.json .jk{color:#7c3aed}pre.json .js{color:#047857}pre.json .jd{color:#c2410c}pre.json .jb{color:#1d4ed8;font-weight:600}pre.json .jn{color:#6b7280;font-style:italic}
+@media (prefers-color-scheme:dark){pre.json .jk{color:#c4b5fd}pre.json .js{color:#6ee7b7}pre.json .jd{color:#fdba74}pre.json .jb{color:#93c5fd}pre.json .jn{color:#9ca3af}}
+.table.rep .thead,.table.rep .trow{display:grid;grid-template-columns:minmax(0,1fr) 70px 170px 260px;gap:10px;align-items:center}
+.uitab{width:100%;border-collapse:collapse;font-size:13.5px}
+.uitab th{text-align:left;font-weight:600;color:var(--ink-3);font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line)}
+.uitab td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.uitab tr.off td{background:var(--fail-soft)}
+.uitab td.mono:first-child{white-space:nowrap}
+.uitab td.txt{max-width:340px;word-break:break-word}
+.uitab td.offc{background:var(--fail-soft)}
+.uitab td .bad{color:var(--fail);font-weight:600;font-size:12px}
+.uitab td code{font-size:11.5px}
+.rich-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0 8px}
+.rich-q{flex:1 1 260px;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px}
+.uitab .num{text-align:right;font-variant-numeric:tabular-nums}
+.uitab .ex{color:var(--ink-3);font-size:12.5px;word-break:break-word}
+.uitab .ok{color:var(--pass);font-weight:700}.uitab .bad,.uitab b.bad{color:var(--fail);font-weight:700}
+.uitab code{font:12.5px var(--mono);color:var(--ink-2)}
+.uitab .req{margin-left:6px;font-size:11px;color:var(--fail);border:1px solid currentColor;border-radius:4px;padding:0 4px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid var(--line);vertical-align:-2px;margin-right:6px}
+/* lightbox */
+.lightbox{position:fixed;inset:0;z-index:50;background:rgba(10,14,22,.9);display:flex;flex-direction:column;gap:10px;padding:14px 16px}
+.lightbox[hidden]{display:none}
+.lb-top{display:flex;justify-content:space-between;align-items:center;color:#e5e7eb;font:600 13px var(--body)}
+.lb-top button,.lb-nav{border:0;background:#fff;color:#172033;border-radius:999px;cursor:pointer;font-weight:600}
+.lb-top button{padding:7px 16px}
+.lb-main{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;gap:12px}
+.lb-main img{max-width:calc(100% - 120px);max-height:100%;object-fit:contain;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.5);background:#fff}
+.lb-nav{flex:none;width:44px;height:44px;font-size:26px;line-height:1}
+.lb-nav:disabled{opacity:.3;cursor:default}
+.lb-info{flex:none;max-height:34vh;overflow:auto;background:var(--panel,#fff);color:var(--ink,#172033);border-radius:10px;padding:12px 16px;font-size:13.5px}
+.lb-info h3{margin:0 0 4px;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lb-info .lb-where{color:var(--ink-3);font-size:12.5px;margin-bottom:8px}
+.lb-info .lb-res{white-space:pre-line;margin:0}
+.lb-info .lb-md{margin-top:8px;font:12px var(--mono);color:var(--ink-3);word-break:break-word}
+@media (max-width:640px){.lb-main img{max-width:calc(100% - 70px)}.lb-nav{width:32px;height:32px;font-size:20px}}
+
+/* phones */
+@media screen and (max-width:820px){
+  .problem{grid-template-columns:1fr}
+  .step-row{grid-template-columns:minmax(0,1fr);gap:4px;padding:12px 8px 12px 16px}
+  .step-row .n,.step-row .t,.step-row > .chev{display:none}
+  .step-row .gv{grid-row:1}
+  .step-row .label{grid-row:2}
+  .step-body{grid-template-columns:1fr;padding-left:18px}
+  .step{grid-template-columns:minmax(0,1fr) 96px}
+  .thumb{margin:8px 12px 8px 0;width:84px;height:56px}
+  .mini{display:none}
+  .ep .thead,.calls .thead{display:none}
+  .ep .trow{grid-template-columns:1fr 1fr}.ep .trow > :first-child{grid-column:1/-1}
+  .calls .trow{grid-template-columns:auto auto 1fr}.calls .trow .url-cell{grid-column:1/-1}
+}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  :root{--shadow:none}
+  body{background:#fff;font-size:12px}
+  nav.tabs,.toolbar,.downloads,.btn,.more,.strip-label .legend,.chev,.screen-only{display:none!important}
+  .strip-label span:first-child{visibility:hidden}
+  section[role=tabpanel]{display:block!important}
+  section[role=tabpanel] + section[role=tabpanel]{break-before:page}
+  .print-only{display:block;font-family:var(--display);font-size:20px;margin:0 0 12px}
+  .problem,.step,.acc details,.trow,.call{break-inside:avoid}
+  .group,.problem,.acc,.table{box-shadow:none}
+  .wrap{max-width:none;padding:0}
+  main{padding:12px 0 0}
+  .top .wrap{padding-top:0}
+  .tick{opacity:1!important}
+  .tick.pass{opacity:.5!important}
+  a{color:inherit;text-decoration:none}
+  .step{grid-template-columns:minmax(0,1fr) 190px}
+  .thumb{height:100px;width:176px}
+  .problem{grid-template-columns:minmax(0,420px) minmax(0,1fr)}
+  .top h1{padding-right:0}
+  .wrap{padding:0 4px}
+  .acc summary{grid-template-columns:auto auto auto minmax(0,1fr);gap:10px}
+  .acc summary .status{white-space:normal;word-break:break-all;max-width:180px}
+  .group-head,.acc-title,h2.sec,.print-only{break-after:avoid}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap" id="head"></div></header>
+<nav class="tabs" aria-label="Report sections"><div class="wrap" role="tablist" id="tabs"></div></nav>
+<main><div class="wrap">
+  <section id="panel-problems" role="tabpanel"></section>
+  <section id="panel-steps" role="tabpanel" hidden></section>
+  <section id="panel-api" role="tabpanel" hidden></section>
+  <section id="panel-notes" role="tabpanel" hidden></section>
+  <section id="panel-ui" role="tabpanel" hidden></section>
+</div></main>
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Screenshot">
+  <div class="lb-top"><span id="lb-count"></span><button type="button" id="lb-close">Close (Esc)</button></div>
+  <div class="lb-main"><button type="button" class="lb-nav" id="lb-prev" aria-label="Previous screenshot">‹</button><img alt=""><button type="button" class="lb-nav" id="lb-next" aria-label="Next screenshot">›</button></div>
+  <div class="lb-info" id="lb-info"></div>
+</div>
+<script type="application/json" id="report-data">{{REPORT_DATA}}</script>
+<script>window.__QA_FILES = {{FILES_JSON}};</script>
+<script>
+(() => {
+const D = JSON.parse(document.getElementById('report-data').textContent);
+const FILES = window.__QA_FILES || {};
+// ?print: the page the PDF is made from — everything loaded and listed, nothing hidden behind "show more".
+const PRINT = new URLSearchParams(location.search).has('print');
+const LAZY = PRINT ? 'eager' : 'lazy';
+const steps = (D.steps || []).map((s, i) => ({ ...s, i, verdict: String(s.verdict || 'UNCLEAR').toUpperCase() }));
+const api = (D.api || []).map((a, i) => ({ ...a, i }));
+const targets = D.targets || [];
+const conditions = D.conditions || [];
+const V = ['FAIL', 'UNCLEAR', 'PASS', 'SKIPPED'];
+const vClass = (v) => v.toLowerCase();
+const vLabel = { PASS: 'Pass', FAIL: 'Fail', UNCLEAR: 'Unclear', SKIPPED: 'Skipped' };
+
+const $ = (sel, el = document) => el.querySelector(sel);
+const h = (tag, attrs = {}, ...kids) => {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat(3)) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  return el;
+};
+const fmtMs = (ms) => (ms == null || isNaN(ms) ? '—' : Math.round(ms).toLocaleString('en-IN') + ' ms (' + (ms / 1000).toFixed(2) + ' s)');
+const shortMs = (ms) => (ms == null || isNaN(ms) ? '' : ms >= 1000 ? (ms / 1000).toFixed(2) + ' s' : Math.round(ms) + ' ms');
+const host = (u) => { try { return new URL(u).host; } catch { return ''; } };
+const endpointOf = (u) => String(u || '').replace(/^https?:\/\/[^/]+/, '').split('?')[0]
+  .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '{id}').replace(/\/\d{3,}(?=\/|$)/g, '/{id}');
+const statusKind = (st) => (typeof st === 'number' ? (st >= 400 ? 'err' : 'ok') : /blocked/.test(String(st)) ? 'other' : 'err');
+const targetLabel = (id) => (targets.find((t) => t.id === id) || {}).label || id;
+const multiEnv = new Set(steps.map((s) => s.target)).size > 1;
+const multiPage = new Set(steps.map((s) => s.page)).size > 1;
+const multiVp = new Set(steps.map((s) => s.viewport)).size > 1;
+// A URL with its query in a lighter colour, so the path reads first.
+const urlText = (u) => { const k = String(u || '').indexOf('?'); return k < 0 ? [u] : [String(u).slice(0, k), h('span', { class: 'q' }, String(u).slice(k))]; };
+
+// lightbox
+const lb = $('#lightbox');
+// Every step's screenshot in report order: the lightbox walks them with Prev / Next (or ← →) and shows what was tested below.
+const GALLERY = (D.steps || []).filter((s) => s.shot).map((s) => ({ src: s.shot, s }));
+let lbList = GALLERY, lbAt = 0;
+function drawShot() {
+  const it = lbList[lbAt], s = it.s;
+  $('img', lb).src = it.src;
+  $('#lb-count').textContent = lbList.length > 1 ? (lbAt + 1) + ' / ' + lbList.length : '';
+  $('#lb-prev').disabled = lbAt === 0;
+  $('#lb-next').disabled = lbAt === lbList.length - 1;
+  const v = String((s && s.verdict) || '').toUpperCase();
+  $('#lb-info').replaceChildren(...(s ? [
+    h('h3', {}, v ? h('span', { class: 'v ' + v.toLowerCase() }, vLabel[v] || v) : null, s.label || ''),
+    h('div', { class: 'lb-where' }, [s.group, s.target ? targetLabel(s.target) : null, s.viewport, s.page].filter(Boolean).join(' · ')),
+    h('p', { class: 'lb-res' }, s.reason || ''),
+    s.expect ? h('div', { class: 'lb-md' }, (/^Conditions/.test(s.group || '') ? 'Steps in the MD: ' : 'Expected: ') + s.expect) : null,
+  ] : [h('p', { class: 'lb-res' }, it.alt || '')]));
+}
+const openShot = (src, alt) => {
+  const i = GALLERY.findIndex((g) => g.src === src);
+  if (i >= 0) { lbList = GALLERY; lbAt = i; } else { lbList = [{ src, alt }]; lbAt = 0; }
+  drawShot(); lb.hidden = false; $('#lb-close').focus();
+};
+const stepShot = (d) => { const n = lbAt + d; if (n >= 0 && n < lbList.length) { lbAt = n; drawShot(); } };
+const closeShot = () => { lb.hidden = true; $('img', lb).removeAttribute('src'); };
+lb.addEventListener('click', (e) => { if (e.target === lb || e.target.id === 'lb-close') closeShot(); });
+$('#lb-prev').addEventListener('click', () => stepShot(-1));
+$('#lb-next').addEventListener('click', () => stepShot(1));
+document.addEventListener('keydown', (e) => {
+  if (lb.hidden) return;
+  if (e.key === 'Escape') closeShot();
+  else if (e.key === 'ArrowLeft') stepShot(-1);
+  else if (e.key === 'ArrowRight') stepShot(1);
+});
+const shot = (src, alt) => (src ? h('button', { type: 'button', class: 'shot', 'aria-label': 'Open screenshot: ' + alt, onclick: () => openShot(src, alt) }, h('img', { src, alt, loading: LAZY })) : null);
+
+// header
+const count = (v) => steps.filter((s) => s.verdict === v).length;
+const head = $('#head');
+const created = D.createdAt ? new Date(D.createdAt) : null;
+const icon = (d) => { const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', 'currentColor'); svg.setAttribute('stroke-width', '2'); svg.setAttribute('stroke-linecap', 'round'); svg.setAttribute('stroke-linejoin', 'round'); svg.setAttribute('aria-hidden', 'true'); const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); path.setAttribute('d', d); svg.append(path); return svg; };
+const DOWN = 'M12 3v12m0 0l-5-5m5 5l5-5M5 21h14';
+if (FILES.pdf || FILES.zip) head.append(h('div', { class: 'downloads' },
+  FILES.pdf ? h('a', { class: 'dl primary', href: FILES.pdf, download: FILES.pdf, title: 'The whole report as one PDF' }, icon(DOWN), 'Download PDF') : null,
+  FILES.zip ? h('a', { class: 'dl', href: FILES.zip, download: FILES.zip, title: 'This page, the PDF, results.json and every screenshot' }, icon(DOWN), 'Download ZIP') : null,
+));
+head.append(
+  h('div', { class: 'eyebrow' },
+    h('span', {}, 'QA run'), h('b', {}, D.project || ''),
+    created ? h('span', {}, created.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })) : null,
+    h('span', {}, steps.length + ' steps · ' + api.length + ' API calls')),
+  h('h1', {}, D.title || 'QA report'),
+  h('div', { class: 'verdict-line' },
+    V.filter((v) => count(v) || v === 'FAIL' || v === 'PASS').map((v) => h('span', { class: vClass(v) }, h('strong', {}, count(v)), vLabel[v].toLowerCase()))),
+);
+if (targets.length) {
+  head.append(h('div', { class: 'envs' }, targets.map((t) => h('div', { class: 'env' },
+    h('span', { class: 'tag ' + (t.kind === 'local' ? 'brand' : '') }, t.kind === 'local' ? 'local' : 'live'),
+    h('span', { class: 'name' }, t.label || t.id),
+    t.status ? h('span', { class: 'status ' + (t.status >= 400 ? 'err' : 'ok') }, 'HTTP ' + t.status) : h('span', { class: 'status other' }, 'not reached'),
+    h('a', { href: t.url, target: '_blank', rel: 'noopener', title: t.url }, t.url),
+  ))));
+}
+if (steps.length) {
+  const ticks = h('div', { class: 'ticks', role: 'list', 'aria-label': 'Every step in the order it ran' });
+  let prevPage = null;
+  steps.forEach((s) => {
+    ticks.append(h('button', {
+      type: 'button', role: 'listitem', class: 'tick ' + vClass(s.verdict) + (multiPage && prevPage !== null && s.page !== prevPage ? ' page-start' : ''),
+      title: '#' + (s.i + 1) + ' ' + vLabel[s.verdict] + ' — ' + (s.group ? s.group + ': ' : '') + (s.label || ''),
+      'aria-label': 'Step ' + (s.i + 1) + ', ' + vLabel[s.verdict] + ': ' + (s.label || ''),
+      onclick: () => jumpTo(s.i),
+    }));
+    prevPage = s.page;
+  });
+  const runs = [];
+  steps.forEach((s) => { const g = s.group || 'Steps'; if (!runs.length || runs[runs.length - 1].g !== g) runs.push({ g, n: 0 }); runs[runs.length - 1].n++; });
+  head.append(h('div', { class: 'strip' },
+    h('div', { class: 'strip-label' }, h('span', {}, 'Every step in the order it ran — click one to open it'),
+      h('span', { class: 'legend' }, h('span', {}, h('i', { style: 'background:var(--fail)' }), 'fail'), h('span', {}, h('i', { style: 'background:var(--unclear)' }), 'unclear'), h('span', {}, h('i', { style: 'background:var(--pass);opacity:.5' }), 'pass'))),
+    ticks,
+    h('div', { class: 'strip-groups', 'aria-hidden': 'true' }, runs.map((r) => h('span', { style: 'flex-grow:' + r.n, title: r.g }, r.n >= 4 ? r.g : ''))),
+  ));
+}
+
+// tabs
+const problems = steps.filter((s) => s.verdict === 'FAIL' || s.verdict === 'UNCLEAR');
+const apiErrors = api.filter((a) => !a.faked && statusKind(a.status) === 'err').length;
+const TABS = [
+  { id: 'problems', label: 'Problems', n: problems.length, bad: problems.some((s) => s.verdict === 'FAIL') },
+  { id: 'steps', label: 'All steps', n: steps.length },
+  { id: 'api', label: 'API calls', n: api.length, bad: apiErrors > 0, hide: !api.length },
+  { id: 'notes', label: 'Notes', n: (D.notes || []).length + conditions.length, hide: !(D.notes || []).length && !conditions.length },
+  { id: 'ui', label: 'UI', n: (D.ui || []).reduce((n, g) => n + (g.components || []).length, 0), hide: !(D.ui || []).length },
+].filter((t) => !t.hide);
+const tabsEl = $('#tabs');
+function showTab(id) {
+  for (const t of TABS) {
+    $('#tab-' + t.id).setAttribute('aria-selected', String(t.id === id));
+    $('#panel-' + t.id).hidden = t.id !== id;
+  }
+  try { history.replaceState(null, '', '#' + id); } catch {}
+}
+TABS.forEach((t) => tabsEl.append(h('button', { type: 'button', role: 'tab', id: 'tab-' + t.id, class: 'tab', 'aria-controls': 'panel-' + t.id, onclick: () => showTab(t.id) },
+  t.label, h('span', { class: 'count' + (t.bad ? ' bad' : '') }, t.n))));
+
+// shared pieces
+const where = (s) => [multiEnv ? targetLabel(s.target) : null, multiVp ? s.viewport : null, multiPage ? s.page : null].filter(Boolean);
+// A curl that repeats the call (no sign-in header: the report never keeps tokens; add -H 'Authorization: Bearer …' yourself).
+const shq = (v) => "'" + String(v).replace(/'/g, "'\\''") + "'";
+const curlOf = (a) => ['curl' + (a.method && a.method !== 'GET' ? ' -X ' + a.method : '') + ' ' + shq(a.url), "  -H 'Accept: application/json'",
+  ...(a.request ? ["  -H 'Content-Type: application/json'", '  --data-raw ' + shq(a.request)] : [])].join(' \\\n');
+const copyBtn = (label, text) => h('button', { type: 'button', class: 'btn', onclick: (ev) => {
+  ev.stopPropagation();
+  const b = ev.currentTarget;
+  (navigator.clipboard ? navigator.clipboard.writeText(text()) : Promise.reject()).then(() => { b.textContent = 'Copied'; }, () => { b.textContent = 'Copy failed'; });
+  setTimeout(() => { b.textContent = label; }, 1500);
+} }, label);
+// The row's one-line summary: for a condition (one line per step), only the failed step.
+const brief = (s) => { const r = String(s.reason || ''); if (!r.includes('\n')) return s.verdict !== 'PASS' || !/^Did what it should/.test(r) ? r : ''; return (r.split('\n').find((l) => l.includes('✗')) || ''); };
+// JSON bodies indented and coloured (keys, strings, numbers, true / false / null); anything else as plain text.
+const pretty = (text) => { try { return JSON.stringify(JSON.parse(text), null, 2); } catch { return String(text || ''); } };
+function jsonView(text) {
+  if (!text) return h('pre', { class: 'json' }, '(empty)');
+  let out;
+  try { out = JSON.stringify(JSON.parse(text), null, 2); } catch { return h('pre', { class: 'json' }, text); }
+  const pre = h('pre', { class: 'json' });
+  const re = /("(?:\\u[a-fA-F0-9]{4}|\\[^u]|[^\\"])*")(\s*:)?|\b(true|false)\b|\b(null)\b|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/g;
+  let last = 0, m;
+  while ((m = re.exec(out))) {
+    if (m.index > last) pre.append(out.slice(last, m.index));
+    const cls = m[1] ? (m[2] ? 'jk' : 'js') : m[3] ? 'jb' : m[4] ? 'jn' : 'jd';
+    pre.append(h('span', { class: cls }, m[1] || m[0]));
+    if (m[2]) pre.append(m[2]);
+    last = re.lastIndex;
+  }
+  pre.append(out.slice(last));
+  return pre;
+}
+function callRow(a, max) {
+  const kind = statusKind(a.status);
+  const slow = a.ms > 5000 ? ' very' : a.ms > 2000 ? ' slow' : '';
+  let body = null;
+  const wrap = h('div', { class: 'call' });
+  const row = h('button', { type: 'button', class: 'trow', 'aria-expanded': 'false', onclick: (e) => {
+    if (e.target.closest('a')) return;
+    if (!body) {
+      body = h('div', { class: 'call-body' },
+        h('div', { class: 'lbl' }, [a.size != null ? a.size.toLocaleString('en-IN') + ' bytes' : null, a.target ? targetLabel(a.target) : null, a.viewport, a.page ? 'page ' + a.page : null, a.step ? 'step #' + a.step : null, a.faked || null].filter(Boolean).join(' · ')),
+        h('div', { class: 'lbl' }, 'curl', copyBtn('Copy curl', () => curlOf(a)), copyBtn('Copy URL', () => a.url)),
+        h('pre', {}, curlOf(a)),
+        a.request ? [h('div', { class: 'lbl' }, 'Request body', copyBtn('Copy', () => pretty(a.request))), jsonView(a.request)] : null,
+        h('div', { class: 'lbl' }, 'Response', copyBtn('Copy', () => pretty(a.body || ''))),
+        jsonView(a.body),
+      );
+      wrap.append(body);
+    } else body.hidden = !body.hidden;
+    row.setAttribute('aria-expanded', String(!body.hidden));
+  } },
+    h('span', { class: 'mono', style: 'color:var(--ink-3)' }, a.step ? '#' + a.step : ''),
+    h('span', {}, h('span', { class: 'status ' + kind }, a.status), a.faked ? h('span', { class: 'tag', style: 'margin-left:6px', title: a.faked }, 'faked') : null),
+    h('span', { class: 'mono' }, a.method),
+    h('span', { class: 'bar' + slow }, h('i', { style: 'width:' + Math.max(3, Math.round((70 * (a.ms || 0)) / (max || 1))) + 'px' }), fmtMs(a.ms)),
+    h('span', { class: 'url-cell' }, a.method === 'GET' ? h('a', { class: 'url', href: a.url, target: '_blank', rel: 'noopener' }, urlText(a.url)) : h('span', { class: 'url' }, urlText(a.url))),
+  );
+  wrap.prepend(row);
+  return wrap;
+}
+const apiList = (calls) => {
+  if (!calls || !calls.length) return null;
+  const max = Math.max(...calls.map((a) => a.ms || 0));
+  return h('details', { class: 'log' }, h('summary', {}, 'API calls (' + calls.length + ') · slowest ' + shortMs(max)),
+    h('div', { class: 'table calls', style: 'margin-top:8px' }, calls.map((a) => callRow(a, max))));
+};
+const stepDetails = (s) => h('div', { class: 'step-body' },
+  h('div', {},
+    h('dl', { class: 'kv' },
+      s.expect ? [h('dt', {}, /^Conditions/.test(s.group || '') ? 'Steps in the MD' : 'Expected'), h('dd', {}, s.expect)] : null,
+      [h('dt', {}, 'Result'), h('dd', { style: 'white-space:pre-line' }, s.reason || '')],
+      s.url ? [h('dt', {}, 'URL after'), h('dd', {}, h('a', { class: 'url', href: s.url, target: '_blank', rel: 'noopener' }, urlText(s.url)))] : null,
+      s.ms != null ? [h('dt', {}, 'Took'), h('dd', { class: 'mono' }, fmtMs(s.ms))] : null,
+      where(s).length ? [h('dt', {}, 'Where'), h('dd', {}, where(s).join(' · '))] : null,
+    ),
+    richDetail(s),
+    (s.consoleErrors || []).length ? h('details', { class: 'log', open: true }, h('summary', {}, 'Console errors (' + s.consoleErrors.length + ')'), h('ul', {}, s.consoleErrors.map((e) => h('li', {}, e)))) : null,
+    (s.failed || []).length ? h('details', { class: 'log' }, h('summary', {}, 'Failed requests (' + s.failed.length + ')'), h('ul', {}, s.failed.map((e) => h('li', {}, e)))) : null,
+    apiList(s.api),
+  ),
+  s.pickedShot ? h('div', { class: 'picked' }, h('div', { class: 'lbl-sm' }, 'Picked: ' + (s.picked || '')), shot(s.pickedShot, 'Picked ' + (s.picked || '')), h('div', { class: 'lbl-sm' }, 'Result'), shot(s.shot, s.label || '')) : h('div'),
+);
+
+// UI steps: every value used, with a swatch, its token, how many elements and examples. Fields steps: a checklist.
+const isColorProp = (p) => p === 'color' || p === 'background' || p === 'border';
+const tokenCell = (value, token, swatch) => h('td', { class: token ? '' : 'offc' },
+  swatch ? h('span', { class: 'sw', style: 'background:' + String(value).split(' ')[0] }) : null,
+  h('span', { class: 'mono' }, value),
+  token ? (/^(tailwind|scale)$/.test(token) ? null : h('div', {}, h('code', {}, token))) : h('div', { class: 'bad' }, 'not a token'));
+function richDetail(s) {
+  if (s.apiProbe && s.apiProbe.rows) {
+    const kb = (n) => (n == null ? '' : n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : n > 1024 ? Math.round(n / 1024) + ' KB' : n + ' B');
+    return h('div', { class: 'rich' },
+      h('div', { class: 'lbl' }, 'Endpoint ', h('code', {}, s.apiProbe.url)),
+      h('table', { class: 'uitab' },
+        h('thead', {}, h('tr', {}, h('th', {}, 'Test'), h('th', {}, 'Sent'), h('th', { class: 'num' }, 'Status'), h('th', { class: 'num' }, 'Time'), h('th', { class: 'num' }, 'Size'), h('th', {}, 'Result'))),
+        h('tbody', {}, s.apiProbe.rows.map((r) => h('tr', { class: r.ok ? '' : 'off' },
+          h('td', {}, h('b', {}, r.test)),
+          h('td', { class: 'mono ex' }, r.sent || ''),
+          h('td', { class: 'num mono' }, String(r.status)),
+          h('td', { class: 'num mono' }, r.ms != null ? fmtMs(r.ms) : ''),
+          h('td', { class: 'num mono' }, kb(r.size)),
+          h('td', { class: r.ok ? '' : 'bad' }, r.result),
+        )))));
+  }
+  if (s.uiText && s.uiText.length) {
+    const rows = s.uiText.map((r) => {
+      const tr = h('tr', { class: r.colorToken && r.bgToken && r.sizeToken ? '' : 'off' },
+        h('td', {}, h('b', {}, r.kind), h('div', { class: 'muted mono' }, '<' + r.tag + '>')),
+        h('td', { class: 'txt' }, r.text),
+        h('td', { class: r.sizeToken ? '' : 'offc' }, h('span', { class: 'mono' }, r.size), ' · ' + r.weight, h('div', { class: 'muted' }, r.font + (r.lineHeight && r.lineHeight !== 'normal' ? ' · line ' + r.lineHeight : '')), r.sizeToken ? null : h('div', { class: 'bad' }, 'size not a token')),
+        tokenCell(r.color, r.colorToken, true),
+        tokenCell(r.bg, r.bgToken, true),
+      );
+      tr._text = (r.kind + ' ' + r.text + ' ' + r.color + ' ' + r.bg + ' ' + r.size + ' ' + r.font).toLowerCase();
+      return tr;
+    });
+    const q = h('input', { type: 'search', class: 'rich-q', placeholder: 'Filter: heading, paragraph, button, a word, #hex, 14px…', 'aria-label': 'Filter texts' });
+    const offOnly = h('input', { type: 'checkbox' });
+    const shown = h('span', { class: 'muted' }, rows.length + ' shown');
+    const apply = () => { const t = q.value.trim().toLowerCase(); let n = 0; rows.forEach((tr) => { const ok = (!t || tr._text.includes(t)) && (!offOnly.checked || tr.classList.contains('off')); tr.hidden = !ok; if (ok) n++; }); shown.textContent = n + ' shown'; };
+    q.addEventListener('input', apply); offOnly.addEventListener('change', apply);
+    return h('div', { class: 'rich' },
+      h('div', { class: 'lbl' }, s.uiText.length + ' text item(s), in page order: what each one is, its text, font, colour and the background behind it'),
+      h('div', { class: 'rich-bar screen-only' }, q, h('label', { class: 'muted' }, offOnly, ' only non-token'), shown),
+      h('table', { class: 'uitab' },
+        h('thead', {}, h('tr', {}, h('th', {}, 'Element'), h('th', {}, 'Text'), h('th', {}, 'Font'), h('th', {}, 'Colour'), h('th', {}, 'Background'))),
+        h('tbody', {}, rows)));
+  }
+  if (s.ui && s.ui.values && s.ui.values.length) {
+    const bad = s.ui.values.filter((v) => !v.token).length;
+    return h('div', { class: 'rich' },
+      h('div', { class: 'lbl' }, s.ui.values.length + ' value(s) used' + (bad ? ' · ' + bad + ' not a design token' : ' · all design tokens')),
+      h('table', { class: 'uitab' },
+        h('thead', {}, h('tr', {}, h('th', {}, 'Value'), h('th', {}, 'Token'), h('th', { class: 'num' }, 'Elements'), h('th', {}, 'For example'))),
+        h('tbody', {}, s.ui.values.map((v) => h('tr', { class: v.token ? '' : 'off' },
+          h('td', { class: 'mono' }, isColorProp(s.ui.prop) ? h('span', { class: 'sw', style: 'background:' + String(v.value).split(' ')[0] + (String(v.value).includes('@') ? '' : '') }) : null, v.value),
+          h('td', {}, v.token ? (/^(tailwind|scale|pill|circle)$/.test(v.token) ? h('span', { class: 'muted' }, v.token) : h('code', {}, v.token)) : h('b', { class: 'bad' }, 'not a token')),
+          h('td', { class: 'num' }, v.count),
+          h('td', { class: 'ex' }, (v.examples || []).join(', ')),
+        ))),
+      ));
+  }
+  if (s.fields && s.fields.length) {
+    const seen = s.fields.filter((f) => f.seen).length;
+    return h('div', { class: 'rich' },
+      h('div', { class: 'lbl' }, seen + ' of ' + s.fields.length + ' fields from the code seen on the page'),
+      h('table', { class: 'uitab' },
+        h('thead', {}, h('tr', {}, h('th', {}, ''), h('th', {}, 'Field'), h('th', {}, 'Kind'), h('th', {}, 'In the code'))),
+        h('tbody', {}, [...s.fields].sort((a, b) => Number(a.seen) - Number(b.seen)).map((f) => h('tr', { class: f.seen ? '' : 'off' },
+          h('td', { class: f.seen ? 'ok' : 'bad' }, f.seen ? '✓' : '✗'),
+          h('td', {}, h('b', {}, f.label || f.placeholder || ''), f.label && f.placeholder ? h('small', { class: 'muted' }, ' · ' + f.placeholder) : null, f.required ? h('span', { class: 'req' }, 'required') : null),
+          h('td', { class: 'muted' }, f.kind || ''),
+          h('td', { class: 'mono ex' }, f.from || ''),
+        ))),
+      ));
+  }
+  return null;
+}
+
+// Problems that are the same thing repeated (one per file, per card, per id) share a card.
+const problemKey = (s) => [s.verdict, s.group, s.page, s.target, s.viewport, String(s.reason || '')
+  .replace(/"[^"]*"/g, '"…"').replace(/[\w .()-]+\.(pdf|docx?|png|jpe?g|txt|rtf)\b/gi, 'FILE').replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/gi, 'ID').replace(/\d+/g, '#')].join('|');
+
+// failed API calls as an accordion: one row per endpoint + status, click it for the response
+function failedApiAccordion(list, title, emptyText) {
+  const box = h('section', { class: 'acc' }, h('div', { class: 'acc-title' + (list.length ? '' : ' ok') }, h('span', { class: 'n' }, list.length), title));
+  if (!list.length) { box.append(h('div', { class: 'empty' }, emptyText)); return box; }
+  const endpoint = (u) => { try { const x = new URL(u); return x.origin + x.pathname.replace(/\/[0-9a-f]{8}-[0-9a-f-]{27,}(?=\/|$)/gi, '/:id').replace(/\/\d+(?=\/|$)/g, '/:id'); } catch { return String(u).split('?')[0]; } };
+  const byEp = new Map();
+  list.forEach((a) => { const k = a.method + ' ' + a.status + ' ' + endpoint(a.url); if (!byEp.has(k)) byEp.set(k, []); byEp.get(k).push(a); });
+  [...byEp.values()].sort((x, y) => y.length - x.length).forEach((calls) => {
+    const a = calls[0];
+    let filled = false;
+    const det = h('details', {},
+      h('summary', {},
+        h('span', { class: 'chev', 'aria-hidden': 'true' }, '▸'),
+        h('span', { class: 'status ' + statusKind(a.status) }, a.status),
+        h('span', { class: 'mono' }, a.method),
+        h('span', { class: 'bar' + (a.ms > 5000 ? ' very' : a.ms > 2000 ? ' slow' : '') }, calls.length > 1 ? '×' + calls.length : shortMs(a.ms)),
+        h('span', { class: 'url' }, calls.length > 1 ? endpoint(a.url) : urlText(a.url)),
+      ));
+    det.addEventListener('toggle', () => {
+      if (!det.open || filled) return;
+      filled = true;
+      det.append(h('div', { class: 'acc-body' },
+        calls.length > 1 ? h('div', { class: 'lbl' }, calls.length + ' calls to this endpoint answered ' + a.status + ', in step(s) ',
+          [...new Set(calls.map((c) => c.step).filter(Boolean))].slice(0, 30).map((n) => h('button', { type: 'button', class: 'linkish', onclick: () => jumpTo(n - 1) }, '#' + n)), '. The first one:') : null,
+        h('div', { class: 'lbl' }, [a.step ? 'step #' + a.step : null, a.page ? 'page ' + a.page : null, a.target ? targetLabel(a.target) : null, a.viewport, fmtMs(a.ms), a.faked || null].filter(Boolean).join(' · '),
+          a.step ? h('button', { type: 'button', class: 'btn', onclick: () => jumpTo(a.step - 1) }, 'Open the step →') : null,
+          a.method === 'GET' ? h('a', { class: 'btn', href: a.url, target: '_blank', rel: 'noopener', style: 'text-decoration:none' }, 'Open the URL ↗') : null),
+        h('div', { class: 'lbl' }, 'curl', copyBtn('Copy curl', () => curlOf(a)), copyBtn('Copy URL', () => a.url)),
+        h('pre', {}, curlOf(a)),
+        a.request ? [h('div', { class: 'lbl' }, 'Request body', copyBtn('Copy', () => a.request)), h('pre', {}, a.request)] : null,
+        h('div', { class: 'lbl' }, 'Response', copyBtn('Copy', () => a.body || '')),
+        h('pre', {}, a.body || '(no response body — the request never got an answer)'),
+      ));
+    });
+    box.append(det);
+  });
+  return box;
+}
+const realFailed = api.filter((a) => !a.faked && statusKind(a.status) === 'err');
+const fakedFailed = api.filter((a) => a.faked && statusKind(a.status) === 'err');
+
+// problems
+const pp = $('#panel-problems');
+pp.append(h('h2', { class: 'print-only' }, 'Problems'));
+// One tile per kind of check: how it went. Click one to open its first step.
+{
+  const kinds = new Map();
+  steps.forEach((s) => { const g = s.group || 'Steps'; if (!kinds.has(g)) kinds.set(g, []); kinds.get(g).push(s); });
+  if (kinds.size > 1) pp.append(h('div', { class: 'checks' }, [...kinds].map(([g, items]) => {
+    const n = (v) => items.filter((s) => s.verdict === v).length;
+    const worst = n('FAIL') ? 'fail' : n('UNCLEAR') ? 'unclear' : n('PASS') ? 'pass' : 'skip';
+    const firstBad = items.find((s) => s.verdict === 'FAIL') || items.find((s) => s.verdict === 'UNCLEAR') || items[0];
+    return h('button', { type: 'button', class: 'check ' + worst, onclick: () => jumpTo(firstBad.i) },
+      h('b', {}, g),
+      h('span', {}, [n('FAIL') ? n('FAIL') + ' fail' : null, n('UNCLEAR') ? n('UNCLEAR') + ' unclear' : null, n('PASS') ? n('PASS') + ' pass' : null, n('SKIPPED') ? n('SKIPPED') + ' skipped' : null].filter(Boolean).join(' · ')));
+  })));
+}
+if (!problems.length) {
+  pp.append(h('div', { class: 'allgood' }, h('h2', {}, 'Every step passed'), h('p', {}, steps.length + ' steps and ' + api.length + ' API calls checked. Open "All steps" for the details.')));
+} else {
+  const buckets = new Map();
+  [...problems].sort((a, b) => (a.verdict === b.verdict ? a.i - b.i : a.verdict === 'FAIL' ? -1 : 1)).forEach((s) => {
+    const k = problemKey(s);
+    if (!buckets.has(k)) buckets.set(k, []);
+    buckets.get(k).push(s);
+  });
+  pp.append(h('p', { class: 'note' }, problems.length + ' step(s) need a look' + (buckets.size < problems.length ? ', ' + buckets.size + ' different problem(s) — repeats of the same problem share one card' : '') + '. Failed first, then the ones the bot couldn\'t decide.', h('span', { class: 'screen-only' }, ' Click a screenshot to see it full size.')));
+  buckets.forEach((items) => {
+    const s = items[0];
+    const more = items.length - 1;
+    pp.append(h('article', { class: 'problem ' + vClass(s.verdict) },
+      h('div', {},
+        shot(s.shot, s.label || ''),
+        more ? h('div', { class: 'strip' }, items.slice(1, 9).map((x) => h('button', { type: 'button', class: 'thumb', 'aria-label': 'Open screenshot: ' + (x.label || ''), onclick: () => openShot(x.shot) }, h('img', { src: x.shot, alt: x.label || '', loading: LAZY }))), items.length > 9 ? h('span', { class: 'muted' }, '+' + (items.length - 9)) : null) : null,
+      ),
+      h('div', {},
+        h('div', { class: 'meta' }, h('span', { class: 'v ' + vClass(s.verdict) }, vLabel[s.verdict]), more ? h('span', { class: 'times' }, '×' + items.length) : null, s.group ? h('span', { class: 'tag' }, s.group) : null, where(s).map((w) => h('span', { class: 'tag' }, w)), h('span', { class: 'mono' }, more ? items.length + ' steps' : 'step #' + (s.i + 1))),
+        h('h3', {}, s.label || '', more ? h('span', { class: 'muted' }, ' and ' + more + ' more like it') : null),
+        h('p', { class: 'why', style: 'white-space:pre-line' }, s.reason || ''),
+        s.expect ? h('p', { class: 'expect' }, 'Expected: ' + s.expect) : null,
+        (s.ui || s.fields || s.uiText || s.apiProbe) ? h('details', { class: 'log', open: !s.uiText }, h('summary', {}, s.uiText ? 'Every text on the page' : s.apiProbe ? 'Every API test' : s.ui ? 'Every value on the page' : 'Every field from the code'), richDetail(s)) : null,
+        more ? h('details', { class: 'log' }, h('summary', {}, 'All ' + items.length + ' steps'), h('ul', { class: 'same' }, items.map((x) => h('li', {}, h('button', { type: 'button', class: 'linkish', onclick: () => jumpTo(x.i) }, '#' + (x.i + 1)), ' ', x.label || '')))) : null,
+        h('button', { type: 'button', class: 'btn', onclick: () => jumpTo(s.i) }, 'See the step, its API calls and errors →'),
+      ),
+    ));
+  });
+}
+
+if (api.length) {
+  pp.append(h('h2', { class: 'sec' }, 'Failed API calls'));
+  pp.append(failedApiAccordion(realFailed, 'API calls failed', 'No API call failed on its own in this run. (' + api.filter((a) => !a.faked).length + ' calls checked.)'));
+  if (fakedFailed.length) pp.append(failedApiAccordion(fakedFailed, 'failed on purpose by the bot (API-failure check) — shown for reference', ''));
+}
+
+// all steps
+const ps = $('#panel-steps');
+ps.append(h('h2', { class: 'print-only' }, 'All steps'));
+const stepFilter = { v: 'ALL', q: '' };
+const stepSearch = h('input', { type: 'search', placeholder: 'Search steps — label, result, URL…', 'aria-label': 'Search steps' });
+const stepChips = h('div', { class: 'chips', role: 'group', 'aria-label': 'Show' });
+['ALL', ...V].forEach((v) => {
+  const n = v === 'ALL' ? steps.length : count(v);
+  if (v !== 'ALL' && !n) return;
+  stepChips.append(h('button', { type: 'button', class: 'chip', 'aria-pressed': String(v === 'ALL'), 'data-v': v, onclick: (e) => {
+    stepFilter.v = v; stepChips.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === e.currentTarget))); applySteps();
+  } }, v === 'ALL' ? 'All' : vLabel[v], h('span', { class: 'n' }, n)));
+});
+stepSearch.addEventListener('input', () => { stepFilter.q = stepSearch.value.trim().toLowerCase(); applySteps(); });
+const collapseAll = h('button', { type: 'button', class: 'btn', onclick: () => {
+  const open = collapseAll.textContent.startsWith('Expand');
+  groupEls.forEach(({ toggle }) => toggle(open));
+  collapseAll.textContent = open ? 'Collapse all' : 'Expand all';
+} }, 'Collapse all');
+ps.append(h('div', { class: 'toolbar' }, h('label', { class: 'search' }, h('span', { 'aria-hidden': 'true' }, '⌕'), stepSearch), stepChips, collapseAll));
+
+const groups = [];
+steps.forEach((s) => {
+  const key = [s.page, s.group || 'Steps', s.target, s.viewport].join('|');
+  const last = groups[groups.length - 1];
+  if (last && last.key === key) last.items.push(s);
+  else groups.push({ key, name: s.group || 'Steps', page: s.page, target: s.target, viewport: s.viewport, items: [s] });
+});
+const stepEls = new Map();
+const groupEls = [];
+groups.forEach((g) => {
+  const c = (v) => g.items.filter((s) => s.verdict === v).length;
+  const bad = c('FAIL') + c('UNCLEAR');
+  const list = h('div', {}); // every group starts open so all screenshots show
+  const wrap = h('section', { class: 'group' });
+  const pct = (n) => (100 * n) / g.items.length + '%';
+  const headBtn = h('button', { type: 'button', class: 'group-head', 'aria-expanded': 'true' },
+    h('span', { class: 'chev', 'aria-hidden': 'true' }, '▸'),
+    h('span', { class: 'gname' }, g.name, (multiPage || multiEnv || multiVp) ? h('span', { class: 'gpage' }, [multiPage ? g.page : null, multiEnv ? targetLabel(g.target) : null, multiVp ? g.viewport : null].filter(Boolean).join(' · ')) : null),
+    h('span', { class: 'mini', 'aria-hidden': 'true' }, h('i', { class: 'f', style: 'width:' + pct(c('FAIL')) }), h('i', { class: 'u', style: 'width:' + pct(c('UNCLEAR')) }), h('i', { class: 'p', style: 'width:' + pct(c('PASS')) }), h('i', { class: 's', style: 'width:' + pct(c('SKIPPED')) })),
+    h('span', { class: 'gcount' }, g.items.length + ' step' + (g.items.length > 1 ? 's' : ''), c('FAIL') ? h('span', { class: 'bad' }, ' · ' + c('FAIL') + ' failed') : null, c('UNCLEAR') ? ' · ' + c('UNCLEAR') + ' unclear' : null),
+  );
+  const toggle = (open = list.hidden) => { list.hidden = !open; headBtn.setAttribute('aria-expanded', String(open)); };
+  headBtn.addEventListener('click', () => toggle());
+  g.items.forEach((s) => {
+    let body = null;
+    const el = h('div', { class: 'step', id: 'step-' + (s.i + 1) });
+    const row = h('button', { type: 'button', class: 'step-row', 'aria-expanded': 'false', onclick: () => {
+      if (!body) { body = stepDetails(s); el.append(body); } else body.hidden = !body.hidden;
+      row.setAttribute('aria-expanded', String(!body.hidden));
+    } },
+      h('span', { class: 'n' }, '#' + (s.i + 1)),
+      h('span', { class: 'gv' }, h('span', { class: 'v ' + vClass(s.verdict) }, vLabel[s.verdict])),
+      h('span', { class: 'label' }, h('b', {}, s.label || ''), brief(s) ? h('small', {}, brief(s)) : null),
+      h('span', { class: 't' }, [s.api && s.api.length ? s.api.length + ' API' : null, shortMs(s.ms) || null].filter(Boolean).join(' · ')),
+      h('span', { class: 'chev', 'aria-hidden': 'true' }, '▸'),
+    );
+    const thumbSrc = s.pickedShot || s.shot;
+    el.append(row, thumbSrc ? h('button', { type: 'button', class: 'thumb', 'aria-label': 'Open screenshot: ' + (s.label || ''), onclick: () => openShot(thumbSrc) }, h('img', { src: thumbSrc, alt: s.label || '', loading: LAZY })) : h('span'));
+    el._open = () => { if (!body || body.hidden) row.click(); };
+    stepEls.set(s.i, { el, s, list, toggle });
+    list.append(el);
+  });
+  wrap.append(headBtn, list);
+  groupEls.push({ wrap, list, toggle, items: g.items });
+  ps.append(wrap);
+});
+function applySteps() {
+  const filtering = stepFilter.v !== 'ALL' || stepFilter.q;
+  groupEls.forEach(({ wrap, toggle, items }) => {
+    let any = false;
+    items.forEach((s) => {
+      const { el } = stepEls.get(s.i);
+      const text = [s.label, s.reason, s.group, s.url, s.expect, s.page].join(' ').toLowerCase();
+      const show = (stepFilter.v === 'ALL' || s.verdict === stepFilter.v) && (!stepFilter.q || text.includes(stepFilter.q));
+      el.hidden = !show;
+      any = any || show;
+    });
+    wrap.hidden = !any;
+    if (any && filtering) toggle(true);
+  });
+}
+function jumpTo(i) {
+  showTab('steps');
+  const hit = stepEls.get(i);
+  if (!hit) return;
+  if (hit.el.hidden) {
+    stepFilter.v = 'ALL'; stepFilter.q = ''; stepSearch.value = '';
+    stepChips.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.v === 'ALL')));
+    applySteps();
+  }
+  hit.toggle(true);
+  hit.el._open();
+  hit.el.classList.remove('flash'); void hit.el.offsetWidth; hit.el.classList.add('flash');
+  hit.el.scrollIntoView({ block: 'center' });
+}
+
+// API
+const pa = $('#panel-api');
+if (api.length) {
+  pa.append(h('h2', { class: 'print-only' }, 'API calls'));
+  const real = api.filter((a) => !a.faked);
+  const times = real.map((a) => a.ms || 0).sort((x, y) => x - y);
+  const avg = times.length ? times.reduce((x, y) => x + y, 0) / times.length : 0;
+  const p95 = times.length ? times[Math.min(times.length - 1, Math.floor(0.95 * times.length))] : 0;
+  const slowest = times.length ? times[times.length - 1] : 0;
+  const maxAll = Math.max(...api.map((a) => a.ms || 0), 1);
+  pa.append(h('div', { class: 'api-summary' },
+    h('div', {}, h('b', {}, real.length), h('span', {}, 'calls checked')),
+    h('div', { class: apiErrors ? 'bad' : '' }, h('b', {}, apiErrors), h('span', {}, 'failed')),
+    h('div', {}, h('b', {}, (avg / 1000).toFixed(2) + ' s'), h('span', {}, 'average · ' + Math.round(avg).toLocaleString('en-IN') + ' ms')),
+    h('div', {}, h('b', {}, (p95 / 1000).toFixed(2) + ' s'), h('span', {}, '95% of calls were faster')),
+    h('div', {}, h('b', {}, (slowest / 1000).toFixed(2) + ' s'), h('span', {}, 'slowest · ' + slowest.toLocaleString('en-IN') + ' ms')),
+  ));
+  pa.append(failedApiAccordion(realFailed, 'API calls failed', 'No API call failed on its own in this run.'));
+  if (api.length !== real.length) pa.append(h('p', { class: 'note' }, (api.length - real.length) + ' call(s) were slowed down or broken on purpose by the bot for the skeleton and API-failure checks. They are tagged "faked" below and left out of these numbers.'));
+  const eps = Object.values(real.reduce((acc, a) => {
+    const key = a.method + ' ' + host(a.url) + endpointOf(a.url);
+    const e = (acc[key] = acc[key] || { method: a.method, host: host(a.url), path: endpointOf(a.url), calls: 0, total: 0, max: 0, errors: 0 });
+    e.calls++; e.total += a.ms || 0; e.max = Math.max(e.max, a.ms || 0); if (statusKind(a.status) === 'err') e.errors++;
+    return acc;
+  }, {})).sort((x, y) => y.max - x.max);
+  const epMax = Math.max(...eps.map((e) => e.max), 1);
+  pa.append(h('h2', { class: 'sec' }, 'By endpoint'), h('p', { class: 'note' }, 'Ids in the path are shown as {id}. Slowest first.'),
+    h('div', { class: 'table ep' },
+      h('div', { class: 'thead' }, h('span', {}, 'Endpoint'), h('span', {}, 'Calls'), h('span', {}, 'Average'), h('span', {}, 'Slowest'), h('span', {}, 'Errors')),
+      eps.map((e) => h('div', { class: 'trow' },
+        h('span', { class: 'url' }, h('b', {}, e.method + ' '), e.path, h('br'), h('span', { class: 'q' }, e.host)),
+        h('span', { class: 'mono' }, e.calls),
+        h('span', { class: 'mono' }, fmtMs(e.total / e.calls)),
+        h('span', { class: 'bar' + (e.max > 5000 ? ' very' : e.max > 2000 ? ' slow' : '') }, h('i', { style: 'width:' + Math.max(3, Math.round((80 * e.max) / epMax)) + 'px' }), fmtMs(e.max)),
+        h('span', {}, e.errors ? h('span', { class: 'status err' }, e.errors) : h('span', { class: 'mono' }, '0')),
+      ))));
+  // The exact same call (method + full URL) made more than once in one page visit / condition: wasted time on every load.
+  const reps = Object.values(real.reduce((acc, a) => {
+    const key = [a.target, a.viewport, a.step, a.method, a.url].join(' ');
+    const e = (acc[key] = acc[key] || { a, times: 0, total: 0 });
+    e.times++; e.total += a.ms || 0;
+    return acc;
+  }, {})).filter((e) => e.times > 1).sort((x, y) => y.times - x.times || y.total - x.total);
+  pa.append(h('h2', { class: 'sec' }, 'Same call more than once' + (reps.length ? ' (' + reps.length + ')' : '')),
+    reps.length
+      ? [h('p', { class: 'note' }, 'The same method and full URL, called again in one page visit (one condition). Each extra call is time the user waits for nothing.'),
+         h('div', { class: 'table rep' },
+           h('div', { class: 'thead' }, h('span', {}, 'Call'), h('span', {}, 'Times'), h('span', {}, 'Total time'), h('span', {}, 'Where')),
+           reps.map((e) => h('div', { class: 'trow' },
+             h('span', { class: 'url' }, h('b', {}, e.a.method + ' '), urlText(e.a.url)),
+             h('span', { class: 'mono' }, h('span', { class: 'status err' }, e.times + '×')),
+             h('span', { class: 'mono' }, fmtMs(e.total)),
+             h('span', {}, [multiEnv ? targetLabel(e.a.target) : null, e.a.viewport, e.a.step ? '#' + e.a.step : null].filter(Boolean).join(' · '), ' ', copyBtn('Copy curl', () => curlOf(e.a))))))]
+      : h('p', { class: 'note' }, 'No call was made twice in the same page visit.'));
+  const af = { kind: 'all', q: '', sort: 'order', dir: 'asc' };
+  const callsBox = h('div', {});
+  const apiSearch = h('input', { type: 'search', placeholder: 'Filter by URL, status or method…', 'aria-label': 'Filter API calls' });
+  const kinds = [['all', 'All', api.length], ['errors', 'Errors', api.filter((a) => statusKind(a.status) === 'err').length], ['slow', 'Over 2 s', real.filter((a) => a.ms > 2000).length], ['faked', 'Faked by the bot', api.length - real.length]];
+  const apiChips = h('div', { class: 'chips' }, kinds.filter(([k, , n]) => k === 'all' || n).map(([k, label, n]) => h('button', { type: 'button', class: 'chip', 'aria-pressed': String(k === 'all'), onclick: (e) => {
+    af.kind = k; apiChips.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === e.currentTarget))); limit = 150; drawCalls();
+  } }, label, h('span', { class: 'n' }, n))));
+  apiSearch.addEventListener('input', () => { af.q = apiSearch.value.trim().toLowerCase(); limit = 150; drawCalls(); });
+  const sortBtn = (key, label) => h('button', { type: 'button', 'data-dir': key === 'order' ? 'asc' : null, onclick: (e) => {
+    af.dir = af.sort === key && af.dir === 'desc' ? 'asc' : af.sort === key ? 'desc' : key === 'ms' ? 'desc' : 'asc'; af.sort = key;
+    e.currentTarget.parentElement.querySelectorAll('button').forEach((b) => b.removeAttribute('data-dir'));
+    e.currentTarget.setAttribute('data-dir', af.dir); drawCalls();
+  } }, label);
+  const thead = h('div', { class: 'thead' }, sortBtn('order', 'Step'), sortBtn('status', 'Status'), sortBtn('method', 'Method'), sortBtn('ms', 'Time'), sortBtn('url', 'Full URL — click a row for the response'));
+  let limit = PRINT ? Infinity : 150;
+  function drawCalls() {
+    const list = api.filter((a) => (af.kind === 'all' || (af.kind === 'errors' && statusKind(a.status) === 'err') || (af.kind === 'slow' && !a.faked && a.ms > 2000) || (af.kind === 'faked' && a.faked))
+      && (!af.q || [a.url, a.status, a.method].join(' ').toLowerCase().includes(af.q)));
+    const val = (a) => (af.sort === 'ms' ? a.ms || 0 : af.sort === 'status' ? String(a.status) : af.sort === 'method' ? a.method : af.sort === 'url' ? a.url : a.i);
+    list.sort((x, y) => (val(x) > val(y) ? 1 : val(x) < val(y) ? -1 : 0) * (af.dir === 'asc' ? 1 : -1));
+    callsBox.replaceChildren(
+      h('div', { class: 'table calls' }, thead, list.slice(0, limit).map((a) => callRow(a, maxAll))),
+      list.length > limit ? h('button', { type: 'button', class: 'btn more', onclick: () => { limit += 150; drawCalls(); } }, 'Show ' + Math.min(150, list.length - limit) + ' more (' + (list.length - limit) + ' left)') : null,
+      !list.length ? h('p', { class: 'note', style: 'margin-top:12px' }, 'No calls match.') : null);
+  }
+  pa.append(h('h2', { class: 'sec' }, 'Every call'), h('p', { class: 'note' }, 'Time = request sent → full response received, in the bot\'s browser. Click a column to sort, a row for the response; GET links open the API in a new tab.'),
+    h('div', { class: 'toolbar' }, h('label', { class: 'search' }, h('span', { 'aria-hidden': 'true' }, '⌕'), apiSearch), apiChips), callsBox);
+  drawCalls();
+}
+
+// notes + conditions
+const pn = $('#panel-notes');
+pn.append(h('h2', { class: 'print-only' }, 'Notes'));
+if (conditions.length) {
+  pn.append(h('h2', { class: 'sec', style: 'margin-top:0' }, 'Your conditions'));
+  conditions.forEach((c) => pn.append(h('div', { class: 'group', style: 'padding:16px 18px' }, h('b', {}, c.text),
+    (c.results || []).map((r) => {
+      const rv = String(r.verdict || 'UNCLEAR').toUpperCase();
+      return h('div', { class: 'step-body', style: 'padding:12px 0 0' },
+        h('div', {}, h('div', { class: 'meta', style: 'display:flex;gap:6px;align-items:center;margin-bottom:6px' }, h('span', { class: 'v ' + vClass(rv) }, vLabel[rv] || rv), h('span', { class: 'tag' }, targetLabel(r.target)), r.viewport ? h('span', { class: 'tag' }, r.viewport) : null), h('p', { style: 'margin:0' }, r.reason)),
+        shot((r.shots || [])[0], c.text));
+    }))));
+}
+if ((D.notes || []).length) pn.append(h('h2', { class: 'sec', style: conditions.length ? '' : 'margin-top:0' }, 'Notes from the run'), h('ul', { class: 'notes' }, D.notes.map((n) => h('li', {}, n))));
+
+window.__QA_READY = true;
+const start = (location.hash || '').slice(1);
+// UI: each component the MD names (ui "Job card" css "…"): one picture with every part numbered, then the parts' colours (hex) and fonts
+if ((D.ui || []).length) {
+  const pu = $('#panel-ui');
+  pu.append(h('p', { class: 'note' }, 'Each component from the conditions file: the picture numbers every part inside it, and the table below gives that part\'s text, colours (hex) and font.'));
+  const sw = (c) => h('span', { class: 'swc' }, h('span', { class: 'sw', style: 'background:' + c }), c);
+  const bd = (b) => b === 'none' ? 'none' : h('span', { class: 'swc' }, h('span', { class: 'sw', style: 'background:' + b.split(' ').pop() }), b);
+  for (const g of D.ui) {
+    for (const c of g.components || []) {
+      const label = [multiEnv ? targetLabel(g.target) : null, g.viewport, g.auth === 'in' ? 'signed in' : 'signed out'].filter(Boolean).join(' · ');
+      pu.append(h('div', { class: 'uicomp' },
+        h('div', { class: 'uihead' }, h('h3', {}, c.name), h('small', { class: 'muted' }, label)),
+        h('div', { class: 'uitop' },
+          c.shot ? h('div', { class: 'shot' }, h('img', { src: c.shot, alt: c.name, loading: 'lazy' })) : h('div', { class: 'muted' }, 'No picture'),
+          h('dl', {},
+            h('dt', {}, 'Background'), h('dd', {}, sw(c.box.background)),
+            h('dt', {}, 'Border'), h('dd', {}, bd(c.box.border)),
+            h('dt', {}, 'Radius'), h('dd', {}, c.box.radius),
+            h('dt', {}, 'Padding'), h('dd', {}, c.box.padding),
+            h('dt', {}, 'Shadow'), h('dd', {}, c.box.shadow),
+            h('dt', {}, 'Size'), h('dd', {}, c.box.size))),
+        h('table', { class: 'uitab' },
+          h('thead', {}, h('tr', {}, ['#', 'Part', 'Text', 'Text colour', 'Background', 'Border', 'Font size', 'Weight', 'Font'].map((t) => h('th', {}, t)))),
+          h('tbody', {}, (c.parts || []).map((pt, i) => h('tr', {},
+            h('td', {}, h('span', { class: 'badge' }, String(i + 1))),
+            h('td', {}, pt.kind),
+            h('td', { class: 'txt' }, pt.text),
+            h('td', {}, sw(pt.color)),
+            h('td', {}, sw(pt.background)),
+            h('td', {}, bd(pt.border)),
+            h('td', {}, pt.fontSize),
+            h('td', {}, pt.fontWeight),
+            h('td', {}, pt.font)))))));
+    }
+  }
+}
+
+showTab(TABS.some((t) => t.id === start) ? start : problems.length ? 'problems' : 'steps');
+})();
+</script>
+</body>
+</html>

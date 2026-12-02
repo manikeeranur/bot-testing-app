@@ -1,0 +1,1 @@
+/Users/manikandana/.claude/skills/qa-bot/SKILL.md

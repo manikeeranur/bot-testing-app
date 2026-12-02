@@ -1,0 +1,11 @@
+node_modules/
+.profiles/
+reports/
+resumes/*
+!resumes/README.md
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.DS_Store
+.playwright-mcp/

@@ -1,0 +1,24 @@
+[project]
+name = "qa-bot"
+version = "2.0.0"
+description = "Testing bot for the Impacteers frontends (Python)"
+requires-python = ">=3.11"
+dependencies = [
+  "playwright==1.57.0",
+  "pyyaml>=6.0",
+  "tree-sitter>=0.23",
+  "tree-sitter-typescript>=0.23",
+]
+
+[project.scripts]
+qa-bot = "qa_bot.cli:main"
+qa-bot-app = "qa_bot.app:main"
+qa-bot-report = "qa_bot.report:main"
+qa-bot-sync = "qa_bot.sync_rules:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["qa_bot"]

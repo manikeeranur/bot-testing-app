@@ -1,0 +1,64 @@
+{
+  "_note": "Base URLs the QA bot tests. Each project: one base URL per environment; /qa-bot adds the page path. Local = your own dev server (the bot never starts or stops it). Taken from each repo's env files (PUBLIC_FRONTEND_APP_BASE_URL / NEXT_PUBLIC_FRONTEND_APP_BASE_URL) and dev scripts.",
+  "projects": {
+    "astro": {
+      "label": "Astro site (astro-fe-impacteers)",
+      "repo": "~/Projects/impacteers/astro-fe-impacteers",
+      "defaultPath": "/",
+      "envs": {
+        "local": "https://app.impacteers.local:3000",
+        "staging": "https://frontend-staging.impacteers-club.com",
+        "test": "https://frontend-test.impacteerstest.com",
+        "prod": "https://www.impacteers.com"
+      },
+      "pages": {
+        "_note": "Add Astro pages here to make 'all' check them even when no menu links them.",
+        "site": [
+          "/"
+        ]
+      },
+      "signedInCookie": "impacteers-access-token"
+    },
+    "next": {
+      "label": "Impacteers frontend new (Next.js, /apps)",
+      "repo": "~/Projects/impacteers/impacteers-frontend-new/impacteers-frontend-ws",
+      "defaultPath": "/apps",
+      "envs": {
+        "local": "http://localhost:4200",
+        "test": "https://frontend-test.impacteerstest.com",
+        "prod": "https://www.impacteers.com"
+      },
+      "pages": {
+        "_note": "Every module 'all' checks, even if no menu links it. Pages with an id ([id]) are reached by clicking a card on their list page.",
+        "candidate": [
+          "/apps/dashboard",
+          "/apps/jobs",
+          "/apps/my-profile",
+          "/apps/resume-builder",
+          "/apps/resume-builder/templates",
+          "/apps/resume-analyser",
+          "/apps/mentors",
+          "/apps/mentors/apply",
+          "/apps/mentor-dashboard",
+          "/apps/skill-assessment",
+          "/apps/mock-interview",
+          "/apps/programs"
+        ],
+        "employer": [
+          "/apps/employer",
+          "/apps/employer/jobs",
+          "/apps/employer/jobs/new",
+          "/apps/employer/applicants",
+          "/apps/employer/talent-pool",
+          "/apps/employer/profile",
+          "/apps/employer/credits",
+          "/apps/employer/settings",
+          "/apps/employer/setup",
+          "/apps/employer/login",
+          "/apps/employer/register"
+        ]
+      },
+      "signedInCookie": "impacteers-access-token"
+    }
+  }
+}

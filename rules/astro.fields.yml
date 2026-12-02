@@ -1,0 +1,16 @@
+# Field rules: what each kind of text box must allow. Edit in the QA bot app (Rules → Field rules) or here.
+# The bot types the wrong things into every matching field (letters into a phone, digits into a name, too short,
+# too long, empty when required) and each must be refused or show an error; then a valid value must clear it.
+#   match:    words in the field's label / placeholder / name (a regex, | = or), e.g. "phone|mobile"
+#   allow:    digits | letters (a-z A-Z, spaces) | name (a-z A-Z, spaces . ' -) | alphanumeric | email | url | any
+#   min, max: length; required: true = empty must show an error
+#   page:     "*" for every page, or one page path ("/apps/employer/register", "/apps/jobs/[jobId]")
+fieldRules:
+  - match: phone|mobile|whatsapp
+    allow: digits
+    min: 10
+    max: 10
+    page: "*"
+  - match: first name|last name|full name|middle name|your name|^name$|candidate name|contact name|signatory
+    allow: letters
+    page: "*"

@@ -1,0 +1,605 @@
+# GENERATED from the frontend-new code on every run (qa-bot-sync). Don't edit — rules/next.yml wins over this.
+_generated: by qa_bot/sync_rules.py from ~/Projects/impacteers/impacteers-frontend-new/impacteers-frontend-ws — do not edit; put your own rules in rules/next.yml
+routes:
+  - /apps
+  - /apps/certificate/[code]
+  - /apps/company/[slug]
+  - /apps/dashboard
+  - /apps/jobs
+  - /apps/jobs/[jobId]
+  - /apps/mentor-dashboard
+  - /apps/mentor-session/[id]
+  - /apps/mentors
+  - /apps/mentors/[id]
+  - /apps/mentors/apply
+  - /apps/mock-interview
+  - /apps/my-profile
+  - /apps/programs
+  - /apps/programs/[id]
+  - /apps/resume-analyser
+  - /apps/resume-builder
+  - /apps/resume-builder/templates
+  - /apps/resume-builder/templates/[templateId]
+  - /apps/skill-assessment
+  - /apps/skill-assessment/[id]
+  - /apps/verify
+pages:
+  /apps:
+    fields:
+      - label: Ask about your career
+        placeholder: Ask me anything about your career...
+        kind: input
+        from: src/components/pages/apps-dashboard/career-prompt/index.tsx:28
+      - label: First name
+        placeholder: Enter First name
+        required: true
+        kind: Input
+        from: src/components/pages/apps/auth/auth-flow/profile-fields.tsx:21
+      - label: Last name
+        placeholder: Enter Last name
+        required: true
+        kind: Input
+        from: src/components/pages/apps/auth/auth-flow/profile-fields.tsx:34
+      - label: Mobile number
+        required: true
+        kind: InputGroup
+        from: src/components/pages/apps/auth/auth-flow/mobile-field.tsx:36
+      - label: Country code
+        kind: NativeSelect
+        from: src/components/pages/apps/auth/auth-flow/mobile-field.tsx:46
+      - placeholder: Enter Mobile number
+        kind: InputBase
+        from: src/components/pages/apps/auth/auth-flow/mobile-field.tsx:55
+  /apps/certificate/[code]:
+    fields:
+      - label: Email ID
+        placeholder: Enter your email ID
+        kind: config
+        from: src/components/pages/apps/onboarding-modal/data.ts:266
+      - label: Work email
+        placeholder: Enter your work email
+        kind: config
+        from: src/components/pages/apps/onboarding-modal/flow/index.tsx:82
+  /apps/company/[slug]: {}
+  /apps/dashboard:
+    fields:
+      - label: Ask about your career
+        placeholder: Ask me anything about your career...
+        kind: input
+        from: src/components/pages/apps-dashboard/career-prompt/index.tsx:28
+      - label: First name
+        placeholder: Enter First name
+        required: true
+        kind: Input
+        from: src/components/pages/apps/auth/auth-flow/profile-fields.tsx:21
+      - label: Last name
+        placeholder: Enter Last name
+        required: true
+        kind: Input
+        from: src/components/pages/apps/auth/auth-flow/profile-fields.tsx:34
+      - label: Mobile number
+        required: true
+        kind: InputGroup
+        from: src/components/pages/apps/auth/auth-flow/mobile-field.tsx:36
+      - label: Country code
+        kind: NativeSelect
+        from: src/components/pages/apps/auth/auth-flow/mobile-field.tsx:46
+      - placeholder: Enter Mobile number
+        kind: InputBase
+        from: src/components/pages/apps/auth/auth-flow/mobile-field.tsx:55
+  /apps/jobs:
+    fields:
+      - label: Search jobs by title, skill or company
+        placeholder: Search
+        kind: Input
+        from: src/components/pages/apps-jobs/filter-bar/index.tsx:41
+      - label: Full name
+        required: true
+        kind: Input
+        from: src/components/pages/apps-jobs/apply/index.tsx:83
+      - label: Email
+        required: true
+        kind: Input
+        from: src/components/pages/apps-jobs/apply/index.tsx:93
+      - label: Mobile number
+        required: true
+        kind: Input
+        from: src/components/pages/apps-jobs/apply/index.tsx:104
+      - placeholder: Select an answer
+        kind: Select
+        from: src/components/pages/apps-jobs/apply/questions-step.tsx:18
+      - label: Ask about your match
+        placeholder: Ask about your match…
+        kind: input
+        from: src/components/pages/apps-jobs/match-panel/ask-bar.tsx:41
+  /apps/jobs/[jobId]:
+    fields:
+      - label: Email ID
+        placeholder: Enter your email ID
+        kind: config
+        from: src/components/pages/apps/onboarding-modal/data.ts:266
+      - label: Work email
+        placeholder: Enter your work email
+        kind: config
+        from: src/components/pages/apps/onboarding-modal/flow/index.tsx:82
+      - label: Full name
+        required: true
+        kind: Input
+        from: src/components/pages/apps-jobs/apply/index.tsx:83
+      - label: Email
+        required: true
+        kind: Input
+        from: src/components/pages/apps-jobs/apply/index.tsx:93
+      - label: Mobile number
+        required: true
+        kind: Input
+        from: src/components/pages/apps-jobs/apply/index.tsx:104
+      - placeholder: Select an answer
+        kind: Select
+        from: src/components/pages/apps-jobs/apply/questions-step.tsx:18
+      - label: Ask about your match
+        placeholder: Ask about your match…
+        kind: input
+        from: src/components/pages/apps-jobs/match-panel/ask-bar.tsx:41
+  /apps/mentor-dashboard:
+    fields:
+      - label: Auto Approve requests
+        kind: Toggle
+        from: src/components/pages/apps-mentor-dashboard/bookings/index.tsx:22
+      - label: Available on this date
+        kind: Toggle
+        from: src/components/pages/apps-mentor-dashboard/availability/date-panel.tsx:51
+      - label: Account holder name
+        placeholder: As printed on your bank passbook
+        required: true
+        kind: Input
+        from: src/components/pages/apps-mentor-dashboard/payments/account-modal.tsx:44
+      - label: Account number
+        required: true
+        kind: Input
+        from: src/components/pages/apps-mentor-dashboard/payments/account-modal.tsx:52
+      - label: Confirm account number
+        required: true
+        kind: Input
+        from: src/components/pages/apps-mentor-dashboard/payments/account-modal.tsx:59
+      - label: IFSC code
+        placeholder: e.g. HDFC0001234
+        required: true
+        kind: Input
+        from: src/components/pages/apps-mentor-dashboard/payments/account-modal.tsx:67
+      - label: PAN
+        placeholder: e.g. ABCDE1234F
+        required: true
+        kind: Input
+        from: src/components/pages/apps-mentor-dashboard/payments/account-modal.tsx:73
+      - label: Session type
+        kind: Input
+        from: src/components/pages/apps-mentor-dashboard/sessions/session-modal.tsx:37
+      - label: Session name
+        placeholder: e.g. UX intro call
+        required: true
+        kind: Input
+        from: src/components/pages/apps-mentor-dashboard/sessions/session-modal.tsx:38
+      - label: Description (optional)
+        kind: Input
+        from: src/components/pages/apps-mentor-dashboard/sessions/session-modal.tsx:46
+      - label: Call duration
+        kind: NativeSelect
+        from: src/components/pages/apps-mentor-dashboard/sessions/session-modal.tsx:47
+      - label: Price (₹)
+        kind: Input
+        from: src/components/pages/apps-mentor-dashboard/sessions/session-modal.tsx:48
+      - label: Reason
+        placeholder: Let the mentee know the reason
+        kind: TextArea
+        from: src/components/pages/apps-mentor-dashboard/reason-modal.tsx:51
+      - label: First name
+        required: true
+        kind: Input
+        from: src/components/pages/apps-mentor-apply/personal-step/index.tsx:22
+      - label: Last name
+        required: true
+        kind: Input
+        from: src/components/pages/apps-mentor-apply/personal-step/index.tsx:31
+      - label: Industry
+        placeholder: Select industry
+        required: true
+        kind: Select
+        from: src/components/pages/apps-mentor-apply/personal-step/index.tsx:40
+      - label: Job title
+        placeholder: e.g. Product Designer
+        required: true
+        kind: Input
+        from: src/components/pages/apps-mentor-apply/personal-step/index.tsx:52
+      - label: About yourself
+        placeholder: Introduce yourself to mentees and let them know your experience in your field and how you can help!
+        required: true
+        kind: TextArea
+        from: src/components/pages/apps-mentor-apply/personal-step/index.tsx:71
+      - label: Email id
+        kind: Input
+        from: src/components/pages/apps-mentor-apply/personal-step/account-fields.tsx:24
+      - label: Phone number
+        kind: Input
+        from: src/components/pages/apps-mentor-apply/personal-step/account-fields.tsx:25
+      - label: Skills
+        placeholder: Type a skill and press Enter
+        required: true
+        kind: Input
+        from: src/components/pages/apps-mentor-apply/personal-step/skills-field.tsx:32
+      - label: Employment type
+        kind: Select
+        from: src/components/pages/apps-mentor-apply/timeline-step/entry-modal.tsx:69
+      - label: Start date
+        kind: Input
+        from: src/components/pages/apps-mentor-apply/timeline-step/entry-modal.tsx:81
+      - label: End date
+        kind: Input
+        from: src/components/pages/apps-mentor-apply/timeline-step/entry-modal.tsx:90
+      - label: Present
+        kind: Checkbox
+        from: src/components/pages/apps-mentor-apply/timeline-step/entry-modal.tsx:100
+  /apps/mentor-session/[id]: {}
+  /apps/mentors:
+    fields:
+      - label: Language
+        placeholder: Language
+        kind: Select
+        from: src/components/pages/apps-mentors/mentors/language-filter.tsx:14
+      - label: Search mentors
+        placeholder: Search Mentors
+        kind: Input
+        from: src/components/pages/apps-mentors/mentors/mentor-search-bar.tsx:11
+      - placeholder: Let the mentor know why you are cancelling
+        required: true
+        kind: TextArea
+        from: src/components/pages/apps-mentors/my-bookings/cancel-modal.tsx:47
+      - label: Your feedback (optional)
+        placeholder: What did you find helpful?
+        kind: TextArea
+        from: src/components/pages/apps-mentors/my-bookings/review-modal.tsx:49
+  /apps/mentors/[id]:
+    fields:
+      - label: Add your question to this booking
+        placeholder: "Tips: share where you're stuck, what you've tried, and what a great session looks like for you. Add links to your portfolio or resume."
+        kind: TextArea
+        from: src/components/pages/apps-mentor-detail/booking/booking-message-step.tsx:37
+  /apps/mentors/apply:
+    fields:
+      - label: First name
+        required: true
+        kind: Input
+        from: src/components/pages/apps-mentor-apply/personal-step/index.tsx:22
+      - label: Last name
+        required: true
+        kind: Input
+        from: src/components/pages/apps-mentor-apply/personal-step/index.tsx:31
+      - label: Industry
+        placeholder: Select industry
+        required: true
+        kind: Select
+        from: src/components/pages/apps-mentor-apply/personal-step/index.tsx:40
+      - label: Job title
+        placeholder: e.g. Product Designer
+        required: true
+        kind: Input
+        from: src/components/pages/apps-mentor-apply/personal-step/index.tsx:52
+      - label: About yourself
+        placeholder: Introduce yourself to mentees and let them know your experience in your field and how you can help!
+        required: true
+        kind: TextArea
+        from: src/components/pages/apps-mentor-apply/personal-step/index.tsx:71
+      - label: Email id
+        kind: Input
+        from: src/components/pages/apps-mentor-apply/personal-step/account-fields.tsx:24
+      - label: Phone number
+        kind: Input
+        from: src/components/pages/apps-mentor-apply/personal-step/account-fields.tsx:25
+      - label: Skills
+        placeholder: Type a skill and press Enter
+        required: true
+        kind: Input
+        from: src/components/pages/apps-mentor-apply/personal-step/skills-field.tsx:32
+      - label: Employment type
+        kind: Select
+        from: src/components/pages/apps-mentor-apply/timeline-step/entry-modal.tsx:69
+      - label: Start date
+        kind: Input
+        from: src/components/pages/apps-mentor-apply/timeline-step/entry-modal.tsx:81
+      - label: End date
+        kind: Input
+        from: src/components/pages/apps-mentor-apply/timeline-step/entry-modal.tsx:90
+      - label: Present
+        kind: Checkbox
+        from: src/components/pages/apps-mentor-apply/timeline-step/entry-modal.tsx:100
+  /apps/mock-interview:
+    fields:
+      - label: Target role
+        placeholder: e.g. Data Analyst
+        required: true
+        kind: Input
+        from: src/components/pages/apps-mock-interview/setup-step/index.tsx:118
+      - label: Skills to focus on
+        placeholder: Type a skill and press Enter, e.g. SQL
+        required: true
+        kind: Input
+        from: src/components/pages/apps-mock-interview/setup-step/index.tsx:155
+      - label: I agree to Impacteers's Terms of Use and Privacy Policy
+        kind: Checkbox
+        from: src/components/pages/apps-mock-interview/terms-row.tsx:18
+      - label: Email ID
+        placeholder: Enter your email ID
+        kind: config
+        from: src/components/pages/apps/onboarding-modal/data.ts:266
+  /apps/my-profile:
+    fields:
+      - label: Email address
+        placeholder: you@example.com
+        kind: config
+        from: src/components/pages/apps-my-profile/identifier-change-modal/data.ts:22
+      - label: New mobile number
+        placeholder: +91 98765 43210
+        kind: config
+        from: src/components/pages/apps-my-profile/identifier-change-modal/data.ts:29
+      - label: First Name
+        placeholder: First name
+        kind: Input
+        from: src/components/pages/apps-my-profile/basic-info/index.tsx:28
+      - label: Last Name
+        placeholder: Last name
+        kind: Input
+        from: src/components/pages/apps-my-profile/basic-info/index.tsx:39
+      - label: Current Location
+        placeholder: City
+        kind: Input
+        from: src/components/pages/apps-my-profile/basic-info/index.tsx:63
+      - label: Target / Preferred Role
+        placeholder: E.g. Data analyst
+        kind: Input
+        from: src/components/pages/apps-my-profile/career-preferences/index.tsx:25
+      - label: Preferred Location
+        placeholder: City
+        kind: Input
+        from: src/components/pages/apps-my-profile/career-preferences/index.tsx:33
+      - label: Preferred Industry
+        placeholder: Technology
+        kind: Input
+        from: src/components/pages/apps-my-profile/career-preferences/index.tsx:51
+      - label: Qualification
+        placeholder: E.g. B.E. Computer Science
+        kind: Input
+        from: src/components/pages/apps-my-profile/education/index.tsx:76
+      - label: Institution
+        placeholder: Institution
+        kind: Input
+        from: src/components/pages/apps-my-profile/education/index.tsx:83
+      - label: Profile
+        kind: NativeSelect
+        from: src/components/pages/apps-my-profile/profile-section-nav.tsx:22
+      - placeholder: e.g. SQL, Figma, Java
+        kind: Input
+        from: src/components/pages/apps-my-profile/skills/index.tsx:101
+      - label: Current Status
+        placeholder: Select Status
+        kind: config
+        from: src/components/pages/apps-my-profile/basic-info/data.ts:6
+      - label: Work Mode
+        placeholder: Select work mode
+        kind: config
+        from: src/components/pages/apps-my-profile/career-preferences/data.ts:10
+      - label: Job Title
+        placeholder: Job title
+        kind: config
+        from: src/components/pages/apps-my-profile/experience/data.ts:44
+      - label: Company
+        placeholder: Company
+        kind: config
+        from: src/components/pages/apps-my-profile/experience/data.ts:45
+      - label: Description
+        placeholder: What did you work on? Key responsibilities and achievements.
+        kind: config
+        from: src/components/pages/apps-my-profile/experience/data.ts:48
+  /apps/programs:
+    fields:
+      - label: Search programs
+        placeholder: Search programs
+        kind: Input
+        from: src/components/pages/apps/courses/course-catalog/index.tsx:29
+  /apps/programs/[id]:
+    fields:
+      - label: Email ID
+        placeholder: Enter your email ID
+        kind: config
+        from: src/components/pages/apps/onboarding-modal/data.ts:266
+      - label: Occupation
+        placeholder: Select your occupation
+        required: true
+        kind: Select
+        from: src/components/pages/apps-mentor-course/register/register-modal.tsx:127
+      - label: Name
+        placeholder: Enter your name
+        kind: config
+        from: src/components/pages/apps-mentor-course/register/data.ts:8
+      - label: Phone number
+        placeholder: 10-digit mobile number
+        kind: config
+        from: src/components/pages/apps-mentor-course/register/data.ts:9
+      - label: Email
+        placeholder: you@example.com
+        kind: config
+        from: src/components/pages/apps-mentor-course/register/data.ts:10
+      - label: Location
+        placeholder: Your city
+        kind: config
+        from: src/components/pages/apps-mentor-course/register/data.ts:12
+      - label: Degree
+        placeholder: e.g. B.Com, B.E
+        kind: config
+        from: src/components/pages/apps-mentor-course/register/data.ts:13
+  /apps/resume-analyser: {}
+  /apps/resume-builder: {}
+  /apps/resume-builder/templates: {}
+  /apps/resume-builder/templates/[templateId]:
+    fields:
+      - label: Email ID
+        placeholder: Enter your email ID
+        kind: config
+        from: src/components/pages/apps/onboarding-modal/data.ts:266
+      - label: Work email
+        placeholder: Enter your work email
+        kind: config
+        from: src/components/pages/apps/onboarding-modal/flow/index.tsx:82
+      - label: Section name
+        kind: Input
+        from: src/components/pages/apps-resume-builder-template/section-card.tsx:53
+      - label: Country
+        placeholder: Search country…
+        kind: ComboBox
+        from: src/components/pages/apps-resume-builder-template/personal/country-field.tsx:16
+      - label: First Name
+        placeholder: Enter first name
+        kind: config
+        from: src/components/pages/apps-resume-builder-template/personal/data.ts:20
+      - label: Last Name
+        placeholder: Enter last name
+        kind: config
+        from: src/components/pages/apps-resume-builder-template/personal/data.ts:21
+      - label: Email ID
+        placeholder: e.g useremail@gmail.com
+        kind: config
+        from: src/components/pages/apps-resume-builder-template/personal/data.ts:25
+      - label: Mobile number
+        placeholder: Enter 10 digit mobile number
+        kind: config
+        from: src/components/pages/apps-resume-builder-template/personal/data.ts:26
+      - label: Job Target
+        placeholder: Enter Job title
+        kind: config
+        from: src/components/pages/apps-resume-builder-template/personal/data.ts:29
+      - label: City, State
+        placeholder: eg. Chennai, Tamilnadu
+        kind: config
+        from: src/components/pages/apps-resume-builder-template/personal/data.ts:30
+      - label: Postal Code
+        placeholder: Enter postal code
+        kind: config
+        from: src/components/pages/apps-resume-builder-template/personal/data.ts:31
+      - label: Portfolio / Website (optional)
+        placeholder: https://www.portfolio.com/
+        kind: config
+        from: src/components/pages/apps-resume-builder-template/personal/data.ts:34
+      - label: LinkedIn (optional)
+        placeholder: https://www.linkedin.com/
+        kind: config
+        from: src/components/pages/apps-resume-builder-template/personal/data.ts:35
+      - label: GitHub (optional)
+        placeholder: https://www.github.com/
+        kind: config
+        from: src/components/pages/apps-resume-builder-template/personal/data.ts:36
+      - label: Certification name
+        placeholder: Enter certification name
+        kind: Input
+        from: src/components/pages/apps-resume-builder-template/certifications/certification-fields.tsx:14
+      - label: Issued by
+        placeholder: Enter issuer
+        kind: Input
+        from: src/components/pages/apps-resume-builder-template/certifications/certification-fields.tsx:15
+      - label: Credential ID or link (optional)
+        placeholder: Enter credential ID or link
+        kind: Input
+        from: src/components/pages/apps-resume-builder-template/certifications/certification-fields.tsx:21
+      - label: School
+        placeholder: Enter school or college
+        kind: config
+        from: src/components/pages/apps-resume-builder-template/education/data.ts:6
+      - label: Degree
+        placeholder: Enter degree
+        kind: config
+        from: src/components/pages/apps-resume-builder-template/education/data.ts:7
+      - label: City
+        placeholder: Enter city
+        kind: config
+        from: src/components/pages/apps-resume-builder-template/education/data.ts:11
+      - label: Grade (optional)
+        placeholder: e.g. 8.4 CGPA or 85%
+        kind: config
+        from: src/components/pages/apps-resume-builder-template/education/data.ts:12
+      - label: I currently study here
+        kind: Checkbox
+        from: src/components/pages/apps-resume-builder-template/education/education-fields.tsx:24
+      - label: Job Title
+        placeholder: Enter job title
+        kind: config
+        from: src/components/pages/apps-resume-builder-template/experience/data.ts:7
+      - label: Employer
+        placeholder: Enter employer
+        kind: config
+        from: src/components/pages/apps-resume-builder-template/experience/data.ts:8
+      - label: City, state
+        placeholder: Enter city, state
+        kind: config
+        from: src/components/pages/apps-resume-builder-template/experience/data.ts:12
+      - label: I currently work here
+        kind: Checkbox
+        from: src/components/pages/apps-resume-builder-template/experience/experience-fields.tsx:35
+      - label: Languages
+        placeholder: Add a language
+        kind: config
+        from: src/components/pages/apps-resume-builder-template/languages/data.ts:1
+      - label: Activity name, Job title, etc...
+        placeholder: Enter project name
+        kind: config
+        from: src/components/pages/apps-resume-builder-template/projects/data.ts:6
+      - label: Organisation (optional)
+        placeholder: Company, college or client
+        kind: config
+        from: src/components/pages/apps-resume-builder-template/projects/data.ts:8
+      - label: Your role (optional)
+        placeholder: e.g. Tech lead
+        kind: config
+        from: src/components/pages/apps-resume-builder-template/projects/data.ts:9
+      - label: Skills
+        placeholder: Type a skill and press Enter
+        kind: config
+        from: src/components/pages/apps-resume-builder-template/skills/data.ts:1
+  /apps/skill-assessment:
+    fields:
+      - label: Add another skill
+        placeholder: Type a skill, e.g. Java
+        kind: Input
+        from: src/components/pages/apps-skill-assessment/skills-step/index.tsx:123
+  /apps/skill-assessment/[id]: {}
+  /apps/verify:
+    fields:
+      - label: Email ID
+        placeholder: Enter your email ID
+        kind: config
+        from: src/components/pages/apps/onboarding-modal/data.ts:266
+      - label: Work email
+        placeholder: Enter your work email
+        kind: config
+        from: src/components/pages/apps/onboarding-modal/flow/index.tsx:82
+      - label: Email address
+        placeholder: Enter your email ID
+        kind: Input
+        from: src/components/pages/apps/auth/auth-modal/email-step.tsx:29
+      - label: First name
+        placeholder: Enter First name
+        required: true
+        kind: Input
+        from: src/components/pages/apps/auth/auth-flow/profile-fields.tsx:21
+      - label: Last name
+        placeholder: Enter Last name
+        required: true
+        kind: Input
+        from: src/components/pages/apps/auth/auth-flow/profile-fields.tsx:34
+      - label: Mobile number
+        required: true
+        kind: InputGroup
+        from: src/components/pages/apps/auth/auth-flow/mobile-field.tsx:36
+      - label: Country code
+        kind: NativeSelect
+        from: src/components/pages/apps/auth/auth-flow/mobile-field.tsx:46
+      - placeholder: Enter Mobile number
+        kind: InputBase
+        from: src/components/pages/apps/auth/auth-flow/mobile-field.tsx:55

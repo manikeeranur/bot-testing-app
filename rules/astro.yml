@@ -1,0 +1,7 @@
+# Testing rules for astro-fe-impacteers. Same format as next.yml (see the comments there).
+defaults:
+  slowMs: 5000
+
+pages:
+  /:
+    mustNotShow: [Lorem ipsum]

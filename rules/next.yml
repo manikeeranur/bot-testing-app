@@ -1,0 +1,208 @@
+# Testing rules for impacteers-frontend-new (Next.js, /apps).
+#
+# Two layers, both applied on every run:
+#   rules/next.auto.yml  GENERATED from the code before every run (sync-rules.mjs): every /apps page and every
+#                        form field its code renders (label, placeholder, required, file:line). Add a field in
+#                        the code → the next run checks it. Never edit that file.
+#   rules/next.yml       this file: what the code can't tell the bot. Wins over the generated file.
+#
+# The bot also runs its automatic checks on EVERY page with no rules at all: tabs, search, every filter option,
+# pagination, buttons / modals / share / copy, forms, uploads, skeleton, API failure, UI breaks, console errors,
+# and the UI check (text / background / border colour, font size, family, weight, radius against the page's own
+# design tokens). Every key is optional.
+#
+#   results:  CSS selector for ONE result card (default: the bot finds the repeating cards itself)
+#   count:    words next to the result count, e.g. "jobs found" → reads "1,399 jobs found"
+#   search:   contains | any        contains = every card must show the search text
+#   filters:  <filter button text>: contains | range | any
+#               contains = every card's text must include the picked option (first part before a comma)
+#               range    = the picked option is a number range ("0–3 years", "8+ years"); every card's "N yrs" must overlap it
+#               any      = only check the list changes, the count doesn't go up, no errors (default)
+#   mustShow:    [text, …]  must be on the page (exact case, as shown on screen)
+#   mustNotShow: [text, …]  must never be on the page (undefined, NaN and [object Object] are always checked)
+#   api:      regex for this page's API calls (used to fake slow / failing APIs); default "/api/|/v1/"
+#   slowMs:   a step slower than this fails (default 5000)
+#   maxOptions: try at most this many options per filter (default 15: first 5, middle 5, last 5)
+#   fields:       [label, …]  extra fields to expect, on top of the ones read from the code
+#   ignoreFields: [label, …]  fields from the code not to expect on this page
+#   ui:
+#     skip: true                       no UI check on this page
+#     strict: false                    off-token values are UNCLEAR instead of FAIL
+#     ignore: [css selector, …]        parts not to check (third-party widgets, user content)
+#     colors / fontSizes / radii / fonts: [value, …]   extra allowed values
+#     expect: { "<css selector>": { color, backgroundColor, fontSize, fontFamily, fontWeight, borderColor, borderRadius, lineHeight } }
+#
+# Page keys: exact ("/apps/jobs"), with an id ("/apps/jobs/[jobId]" matches /apps/jobs/<any id>),
+# or a prefix ("/apps/employer/*").
+# Facts below come from the code (src/components/pages/…); file names are in the comments.
+
+defaults:
+  slowMs: 5000
+  # Sample / placeholder data that must never reach a real page
+  mustNotShow: [Lorem ipsum, TODO, Nimbus Analytics]
+  ui:
+    # the page's own design tokens + Tailwind's scale; page headings use Inter (next/font)
+    expect:
+      h1: { fontFamily: Inter }
+
+pages:
+  # ---------------- candidate ----------------
+  /apps:
+    mustShow: [What's your career goal?, Resume Builder, Resume Analyser, Skill Assessment, Mock Interview]
+    api: /api/v1/
+  /apps/dashboard:
+    mustShow: [What's your career goal?, Resume Builder, Resume Analyser, Skill Assessment, Mock Interview]
+    api: /api/v1/
+
+  /apps/jobs:
+    # apps-jobs: "{n} jobs found", 10 per page; search is server-side (?q=, title / skill / company) so cards
+    # may match on a skill they don't show → any. Filters live in the URL.
+    count: jobs found
+    api: /jobs/v1/
+    search: any
+    filters:
+      Experience: range      # card: "N-M yrs exp"
+      Location: contains     # card: location or "Remote"
+      Job type: contains     # card: "Full time", "Part-time", "Internship"…
+      Company: contains      # card: company line
+      Industry: any          # not on the card
+    mustShow: [Jobs, Search, Applied, Saved]
+  /apps/jobs/[jobId]:
+    api: /jobs/v1/
+    mustShow: [About job]
+    slowMs: 8000             # server metadata call has an 8 s timeout
+
+  /apps/my-profile:
+    api: /cus/
+    slowMs: 15000            # resume import (auto-fill) is an AI call, up to 90 s
+    mustShow: [Profile, Account & verification, Notifications & Communication]
+
+  /apps/resume-builder:
+    mustShow: [Resume builder, Upload Resume, Create resume]
+    api: /resume-builder/|/resume/
+    slowMs: 15000
+  /apps/resume-builder/templates:
+    results: 'a[aria-label^="Use the "]'
+    mustShow: [Choose a template, Navy Data, Coral Minimal, Blue Serif, Classic Serif, Clean Sans, Formal Underline]
+  /apps/resume-builder/templates/[templateId]:
+    api: /resume/
+    slowMs: 15000            # preview regenerates on each edit (/resume/generate, 45 s timeout)
+    mustShow: [Download Resume, Change Template]
+    mustNotShow: [What you good at]   # grammar bug in skills/data.ts
+
+  /apps/resume-analyser:
+    mustShow: [Resume analyser, Analyse resume]
+    api: /resume-parser/|/cus/
+    slowMs: 15000            # ATS check is an AI call (60 s timeout)
+
+  /apps/mentors:
+    # apps-mentors: client-side search on name + headline; 8 per page, no count text
+    results: 'article:has(a[href^="/apps/mentors/"])'
+    search: contains
+    filters:
+      Language: any          # card shows only the first language + "+N"
+      Industry: contains     # category badge on the card
+    mustShow: [Mentors, Bookings]
+  /apps/mentors/[id]:
+    mustShow: [Overview, Reviews, Available sessions]
+  /apps/mentors/apply:
+    mustShow: [Step 1 of 4]
+  /apps/mentor-dashboard:
+    api: /cus/
+    mustShow: [Dashboard, Bookings, Availability, Sessions, Payments, Reviews]
+
+  /apps/skill-assessment:
+    mustShow: [Skill Assessment]
+    slowMs: 15000            # question generation is an AI call (300 s timeout)
+  /apps/skill-assessment/[id]:
+    mustShow: [New assessment]
+
+  /apps/mock-interview:
+    mustShow: [Mock Interview, Practise, History]
+    slowMs: 15000            # session create 100 s, objectives 60 s
+
+  /apps/programs:
+    # LMS page-builder list; server-side search; 6 per page
+    results: 'article:has(a[href^="/apps/programs/"])'
+    search: any
+    api: /impact-lessons/
+    mustShow: [Programs, Build job-ready skills]
+  /apps/programs/[id]:
+    api: /impact-lessons/|/cus/
+
+  /apps/certificate/[code]:
+    mustShow: [Program completed by, Download PDF, Verified]
+  /apps/verify:
+    mustShow: [Verify your email, Send OTP]
+
+  # ---------------- employer ----------------
+  # Every workspace page: GET /recruiter/v1/companies/me first; signed out → /apps/employer/login?redirectUrl=…
+  /apps/employer:
+    api: /recruiter/v1/|/employer-signup/
+    mustShow: [Who's waiting at AI Summit]
+
+  /apps/employer/jobs:
+    # jobs-view.tsx: client-side search on title / id / skills; "Showing 1–7 of N jobs", 7 per page
+    count: jobs
+    search: contains
+    filters:
+      Location: contains
+    api: /recruiter/v1/
+    mustShow: [Jobs, Post a job, All jobs, Live, Drafts, Closed]
+
+  /apps/employer/jobs/new:
+    # The jobs list with the "Set up your new job" popup open. Reading a JD / drafting one is an AI call
+    # (/resume-parser/v1/jd/create[/upload], 90–120 s timeout, sent with store=false so nothing is saved).
+    slowMs: 30000
+    api: /resume-parser/|/recruiter/|/jobs/
+    mustShow: [Set up your new job, Generate with AI, Write manually, Upload JD]
+  /apps/employer/jobs/new/form:
+    api: /recruiter/v1/|/resume-parser/
+    slowMs: 30000            # "Generate JD" is the same 90 s AI call
+    mustShow: [Post a job, Job details, Work mode, Salary, Job description, Screening questions, Save as draft]
+  /apps/employer/jobs/[jobId]:
+    api: /recruiter/v1/
+    slowMs: 30000            # Talent pool tab matching takes up to 90 s (105 s timeout)
+    mustShow: [Job details, Pipeline, Overview, Talent pool]
+  /apps/employer/jobs/[jobId]/edit:
+    api: /recruiter/v1/
+    mustShow: [Edit job]
+  /apps/employer/jobs/[jobId]/preview:
+    mustShow: [Candidate preview, Close preview, Buttons are disabled in the preview]
+
+  /apps/employer/applicants:
+    # applicants-view.tsx: h1 is "Candidates"; client-side search on name + job title (current page only)
+    search: contains
+    filters:
+      All jobs: contains
+      Source: contains
+    api: /recruiter/v1/
+    mustShow: [Candidates]
+  /apps/employer/applicants/[candidateId]:
+    mustShow: [Candidate profiles aren't available yet, Back to applicants]
+
+  /apps/employer/talent-pool:
+    mustShow: [Talent Pool, Go to jobs]
+    mustNotShow: [Upload candidates]   # talent-pool-view.tsx sample roster is not wired; must not appear
+
+  /apps/employer/profile:
+    mustShow: [Company profile, Copy link]
+  /apps/employer/profile/[companyId]:
+    mustShow: [Company profile]
+
+  /apps/employer/credits:
+    mustShow: [Credits, Credit balance, Credit usage history, Buy credits]
+  /apps/employer/settings:
+    search: contains
+    mustShow: [Settings, Posting access, WhatsApp templates, Verification]
+    api: /recruiter/v1/
+  /apps/employer/setup:
+    mustShow: [Continue]
+    api: /employer-signup/
+
+  /apps/employer/login:
+    mustShow: [Log in to your workspace, Send login code]
+    ignoreFields: [Email ID]           # the candidate sign-in popup shares the code, it isn't on this page
+  /apps/employer/register:
+    mustShow: [Create your company account, Send verification code]
+    api: /employer-signup/
