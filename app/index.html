@@ -260,7 +260,7 @@ textarea.rules{min-height:540px;font:13px/1.6 var(--mono);resize:vertical;tab-si
         <div class="field"><label class="toggle"><input type="checkbox" id="writes"><span class="switch" aria-hidden="true"></span><div><b>Send uploads and saves for real</b><span class="t" id="writes-hint">Resumes are really uploaded and results waited for. Local and test only — never prod.</span></div></label></div>
         <details class="adv"><summary>More options</summary>
           <div class="field"><label class="toggle"><input type="checkbox" id="only"><span class="switch" aria-hidden="true"></span><div><b>Only open the page</b><span class="t">Skip the click-through (quick smoke check).</span></div></label></div>
-          <div class="field"><label class="toggle"><input type="checkbox" id="headed" checked><span class="switch" aria-hidden="true"></span><div><b>Show the browser</b><span class="t">On: watch every click in its own Chrome window. Off: runs hidden in the background.</span></div></label></div>
+          <div class="field"><label class="toggle"><input type="checkbox" id="headed"><span class="switch" aria-hidden="true"></span><div><b>Show the browser</b><span class="t">Off (default): runs in the background. On: watch every click in a Chrome window. Signed in always shows the one window you log in in, and every check runs in its tab.</span></div></label></div>
           <div class="field"><label for="max">Steps per page</label><input type="number" id="max" min="5" max="300" placeholder="80 (25 per page for every page)"></div>
         </details>
         <div class="cmd-lbl">Same thing from a terminal</div>
@@ -429,7 +429,7 @@ function updateCmd() {
   if (o.auth !== 'file' && (o.auth !== 'out' || o.conditions)) parts.push('--auth=' + o.auth);
   if (o.allowWrites) parts.push('--allow-writes');
   if (o.onlyPage) parts.push('--only-page');
-  if (!o.headed) parts.push('--hidden');
+  if (o.headed) parts.push('--headed');
   if (o.maxSteps) parts.push('--max-steps=' + o.maxSteps);
   if (o.conditions) parts.push('--conditions=' + o.conditions);
   $('#cmd').textContent = parts.join(' ');

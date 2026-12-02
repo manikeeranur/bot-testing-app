@@ -1,6 +1,6 @@
 """Standalone QA runner for the Impacteers frontends — no Claude needed. Python port of qa.mjs.
 
-    qa-bot <astro|next> <local|test|prod|staging[,more]> [/path | all] [--mobile | --both] [--signed-in] [--hidden]
+    qa-bot <astro|next> <local|test|prod|staging[,more]> [/path | all] [--mobile | --both] [--signed-in] [--headed]
 
 Opens the page, finds its tabs, filters, search, pagination, modals, share / copy and forms by itself, clicks through
 them like a user and checks every step: errors, results really filtered, counts, skeletons, faked API failures, UI breaks.
@@ -2856,8 +2856,9 @@ def _setup(argv) -> int | None:
     C.AUTH = 'both' if '--both-auth' in C.flags else flag_value('auth', 'in' if '--signed-in' in C.flags else 'out')
     C.AUTH_MODES = ['out', 'in'] if C.AUTH == 'both' else ['in' if C.AUTH == 'in' else 'out']
     C.signed_in = 'in' in C.AUTH_MODES
-    # Visible by default: every run opens its own Chrome window you can watch. --hidden runs it in the background.
-    C.headed = '--hidden' not in C.flags
+    # In the background by default (no window). --headed shows it. A run that needs your login always opens its one
+    # window, and every check runs in that window's one tab.
+    C.headed = '--headed' in C.flags
     C.MAX_STEPS = js_num(flag_value('max-steps', 40 if path_arg == 'all' else 200))
     # --allow-writes: let the page really send uploads / saves (local and test only — never prod).
     C.allow_writes = '--allow-writes' in C.flags
@@ -3038,9 +3039,10 @@ def run(argv) -> int:
                         report['targets'].append({'id': env, 'label': env[0].upper() + env[1:], 'url': base, 'kind': 'local', 'viewports': viewports, 'status': None, 'consoleErrors': [], 'failedRequests': [], 'fullShots': {}})
                         report['steps'].append({'target': env, 'viewport': viewports[0], 'page': nn(path_arg, proj['defaultPath']), 'group': 'Page', 'label': 'Open', 'expect': 'Dev server answers', 'verdict': 'SKIPPED', 'reason': f"{base} isn't answering. Start the dev server and run again."})
                         continue
+                shared = None  # the one visible window: signed out first (login cleared), then you log in in it, then signed in
                 for auth in C.AUTH_MODES:
                     tid = f'{env}-{auth}' if len(C.AUTH_MODES) > 1 else env
-                    if auth == 'in':
+                    if 'in' in C.AUTH_MODES:
                         # A real, visible browser with its own saved profile per env: you sign in by hand on every run.
                         profile = HERE / '.profiles' / f'{C.project}-{env}'
 
@@ -3057,15 +3059,19 @@ def run(argv) -> int:
                                           f'Wait for it to finish, or stop it, then run this again.', flush=True)
                                     sys.exit(3)
                                 raise
-                        # Signed in always means: you log in now. Forget the last run's login (cookies and storage) and ask again.
-                        context = persistent(False)
-                        safe(lambda: context.clear_cookies())
+                        if shared is None:
+                            # Signed in always means: you log in now. Forget the last run's login (cookies and storage) and ask again.
+                            shared = persistent(False)
+                            safe(lambda: shared.clear_cookies())
+                            pg = shared.pages[0] if shared.pages else shared.new_page()
+                            try:
+                                pg.goto(base)
+                                pg.evaluate('() => { try { localStorage.clear(); sessionStorage.clear(); } catch {} }')
+                            except Exception:
+                                pass
+                        context = shared
+                    if auth == 'in':
                         pg = context.pages[0] if context.pages else context.new_page()
-                        try:
-                            pg.goto(base)
-                            pg.evaluate('() => { try { localStorage.clear(); sessionStorage.clear(); } catch {} }')
-                        except Exception:
-                            pass
                         safe(lambda: pg.goto(base + (path_arg if path_arg and path_arg != 'all' else proj['defaultPath'])))
                         ok = wait_for_sign_in(context, env, base)
                         if not ok:
@@ -3074,7 +3080,7 @@ def run(argv) -> int:
                             report['steps'].append({'target': tid, 'viewport': viewports[0], 'page': nn(path_arg, proj['defaultPath']), 'group': 'Page', 'label': 'Sign in', 'expect': 'You sign in in the Chrome window', 'verdict': 'SKIPPED', 'reason': 'Nobody signed in within 15 minutes.'})
                             context.close()
                             continue
-                    else:
+                    elif shared is None:
                         context = browser.new_context(ignore_https_errors=True, permissions=['clipboard-read', 'clipboard-write'])
                     paths = discover_pages(context, env) if path_arg == 'all' else [nn(path_arg, proj['defaultPath'])]
                     if path_arg == 'all':
@@ -3127,7 +3133,8 @@ def run(argv) -> int:
                                         target[k] = out[k]
                                 if out.get('fullShot'):
                                     target['fullShots'][viewport] = out['fullShot']
-                    context.close()
+                    if context is not shared or auth == 'in':  # the shared window stays open for the login after the signed-out part
+                        context.close()
         finally:
             safe(lambda: browser.close())
 

@@ -31,6 +31,9 @@ Steps (text in "double quotes"; matching is case-sensitive, as shown on screen):
     order "A" before "B"                    heading / text A is above B on the page
 Section tags also take [local] [test] [prod]: the section runs only on those envs (e.g. real downloads, uploads).
     back | reload | wait 2s | wait 500ms
+    print "Download report (PDF)"           a button that opens the print dialog (a PDF download): checks it does, then shows the
+                                            page as it prints, so this condition's picture is the PDF's look
+    screen                                  back to the normal view after print
     send "/sessions"                        test / local only (fails on prod): for the rest of this condition, really send the page's
                                             writes whose URL has that text (e.g. start a mock interview: uses a credit)
     forget "resumeBuilder"                  remove saved browser data (local / session storage) whose key has that text, then reload
@@ -194,6 +197,18 @@ def find_field(p, name: str):
         if el is not None:
             return el
     return None
+
+
+def ws(t: str) -> str:
+    # the page shows runs of spaces as one ("M.Ponnisha -  resume.pdf" reads "M.Ponnisha - resume.pdf")
+    return re.sub(r'\s+', ' ', t)
+
+
+def safe_off(p, ev, fn):
+    try:
+        p.remove_listener(ev, fn)
+    except Exception:
+        pass
 
 
 def body_text(p) -> str:
@@ -363,6 +378,25 @@ def run_step(p, context, base: str, step: str, settle, mem: dict | None = None) 
         p.go_back(wait_until='domcontentloaded')
         settle(p)
         return
+    if low == 'screen':  # back from a `print` step's print view
+        p.emulate_media(media='screen')
+        settle(p, 300)
+        return
+    if low.startswith('print '):
+        # "Download (PDF)" buttons that open the browser's print dialog: catch the call instead of the dialog,
+        # then show the page as it prints (the picture of this condition is the PDF's look)
+        el = find_clickable(p, q[0])
+        if el is None:
+            raise StepFailed(f'Nothing visible called "{q[0]}" to click')
+        p.evaluate("() => { window.__qaPrinted = 0; window.print = () => { window.__qaPrinted++; }; }")
+        el.click(timeout=10000)
+        if not wait_until(p, lambda: p.evaluate('() => window.__qaPrinted || 0') > 0, 5000):
+            raise StepFailed(f'"{q[0]}" did not start printing (no print dialog)')
+        p.emulate_media(media='print')
+        settle(p, 500)
+        mark(mem, el, 'print')
+        mem['said'] = 'the print dialog opened; the picture shows the page as it prints'
+        return
     if low.startswith('send '):
         if mem.get('env') == 'prod':
             raise StepFailed('send is never allowed on prod')
@@ -497,11 +531,11 @@ def run_step(p, context, base: str, step: str, settle, mem: dict | None = None) 
         return
     if low.startswith('not see '):
         p.wait_for_timeout(1000)
-        if q[0] in body_text(p):
+        if ws(q[0]) in ws(body_text(p)):
             raise StepFailed(f'"{q[0]}" is on the page')
         return
     if low.startswith('see '):
-        if not wait_until(p, lambda: q[0] in body_text(p), 8000):
+        if not wait_until(p, lambda: ws(q[0]) in ws(body_text(p)), 8000):
             raise StepFailed(f'"{q[0]}" is not on the page')
         # the heading or the page's own content first, the side menu last
         main = p.locator('main, [role=main], [role=dialog]')
@@ -840,12 +874,10 @@ def run_conditions(spec: dict, *, context, env: str, base: str, viewport: str, a
             continue
         ran.add(key)
         log(f"\n  ▸ {section['name']} [{size} · {'signed in' if auth == 'in' else 'signed out'}]")
-        p = context.new_page()
-        p.set_viewport_size(SIZES[size])
-        if guard is not None:
-            p.route('**/*', guard)
+        # the tab already open in the window (the one you logged in in), not a new window per section
+        p = next((x for x in context.pages if not x.is_closed()), None) or context.new_page()
         errors: list[str] = []
-        p.on('pageerror', lambda e: errors.append(str(e)[:200]))
+        on_err = lambda e: errors.append(str(e)[:200])
         # Every fetch / XHR (not analytics): method, URL, status, time. Tagged with the condition that made it.
         calls: list[dict] = []
         started: dict = {}
@@ -878,12 +910,30 @@ def run_conditions(spec: dict, *, context, env: str, base: str, viewport: str, a
             calls.append(entry)
             if api_out is not None:
                 api_out.append(entry)
-        p.on('request', on_req)
-        p.on('requestfinished', on_done)
-        p.on('requestfailed', lambda r: on_done(r, True))
+        on_fail = lambda r: on_done(r, True)
+
+        def attach(pg):
+            pg.set_viewport_size(SIZES[size])
+            if guard is not None:
+                pg.route('**/*', guard)
+            for ev, fn in (('pageerror', on_err), ('request', on_req), ('requestfinished', on_done), ('requestfailed', on_fail)):
+                pg.on(ev, fn)
+        attach(p)
         for item in section['items']:
+            if p.is_closed():
+                # the tab was closed (by hand or a crash): carry on in a new one instead of failing every condition after it
+                try:
+                    p = context.new_page()
+                    attach(p)
+                    log('    (the tab was closed: carrying on in a new one)')
+                except Exception:
+                    pass
             cur['step'] = f"{si + 1}.{item['n']}"
             first_call = len(calls)
+            try:
+                p.emulate_media(media='screen')  # a `print` step in the last condition left the page in print view
+            except Exception:
+                pass
             if item['steps'] and not item['steps'][0].lower().startswith('open '):
                 try:
                     p.goto(base.rstrip('/') + '/' + start_path.lstrip('/'), wait_until='domcontentloaded', timeout=60000)
@@ -928,7 +978,14 @@ def run_conditions(spec: dict, *, context, env: str, base: str, viewport: str, a
                           'group': f"Conditions · {section['name']}", 'label': f"{item['n']}. {item['text']}",
                           'expect': ' ; '.join(item['steps'] or []) or 'Checked by hand', 'url': p.url,
                           'verdict': verdict, 'reason': reason, 'consoleErrors': list(errors), 'shot': shot, 'api': calls[first_call:]})
-        p.close()
+        # keep the tab for the next section: drop this section's listeners and guard instead of closing it
+        for ev, fn in (('pageerror', on_err), ('request', on_req), ('requestfinished', on_done), ('requestfailed', on_fail)):
+            safe_off(p, ev, fn)
+        if guard is not None:
+            try:
+                p.unroute('**/*', guard)
+            except Exception:
+                pass
     return steps
 
 

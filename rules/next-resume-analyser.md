@@ -2,7 +2,7 @@
 
 Run: `qa-bot next <env> /apps/resume-analyser --conditions=next-resume-analyser.md` (add `--both` for mobile, `--auth=both` for signed in).
 The bot runs each condition's steps itself (no AI). Format: `N. description → step; step; …`. The step list is at the top of qa_bot/conditions.py. Each condition starts on a fresh load of `Page:` (or of its own first `open`).
-On test / prod nothing is ever submitted (non-GET requests are answered by the bot), so no resume is uploaded or analysed there. Sections tagged [local] really analyse a resume, so they run only on local.
+Sections tagged [local] [test] really analyse a resume: their `send "/ats/check"` and `send "resume-analyses"` steps let the analyse call and (signed in) the save to your Analysis History through, so each such condition adds one report to the logged-in account. `send` fails on prod, and on prod nothing is ever submitted (non-GET requests are answered by the bot).
 Tags on a section: [signed in] / [signed out], [desktop] / [mobile], [local].
 Upload files are in the qa-bot folder: `resumes/` (real resumes) and `files/` (photo.png is not a resume; big-resume.pdf is over 5 MB).
 
@@ -31,9 +31,31 @@ The app's "Test as" (or `--auth=out|in|both` on the command) overrides this line
 ## History page [signed out]
 1. Signed out, the history is empty and says how to start → see "No analyses yet"; see "Upload your resume to see how ATS systems read it. Every report you open is kept here."; see "0 Reports"
 
-## History page [signed in]
-1. Signed in, the history lists reports or says there are none → see "Analysis History"; not see "We couldn’t load your analyses"
-2. A report row opens its analysis → click "View Analysis"; url has "id="; see "Your Resume Analysis"
+## History list [signed in]
+Needs an account with at least one analysed resume (the [test] sections below add one).
+1. Signed in, the history lists the reports → see "Analysis History"; not see "We couldn’t load your analyses"; not see "No analyses yet"; count css "a[href*='resume-analyser?id=']" at least 1
+2. The count says how many → see "Reports"; not see "0 Reports"
+3. Every row has a name, when it was analysed, its ATS score and View Analysis → see "Analysed "; see "View Analysis"; count css "[role='img'][aria-label^='ATS score']" at least 1
+4. Show more loads more reports when there are more → click "Show more" if there; wait 2s; count css "a[href*='resume-analyser?id=']" at least 1; not see "We couldn’t load your analyses"
+5. The first report opens → click css "a[href*='resume-analyser?id=']" #1; url has "id="; see "Your Resume Analysis"; not see "We couldn’t find this resume analysis."
+6. The last report opens → click css "a[href*='resume-analyser?id=']" #-1; url has "id="; see "Your Resume Analysis"; not see "We couldn’t find this resume analysis."
+7. No broken values in the list → not see "undefined"; not see "NaN"; not see "[object Object]"; not see "ATS score NaN"
+
+## Report from History [signed in]
+Each condition opens the newest report from Analysis History, as you do.
+1. The header, score and the three counts → click css "a[href*='resume-analyser?id=']" #1; see "Your Resume Analysis"; see "Here’s a detailed look at your resume’s strengths and areas to improve."; see "Resume Score"; see "Checks passed"; see "Need attention"; see "Issues to fix"
+2. The top fixes → click css "a[href*='resume-analyser?id=']" #1; see "things to fix first"; see "These issues can improve your ATS compatibility and help you present your experience more clearly."
+3. The ATS checks, actionable and passed → click css "a[href*='resume-analyser?id=']" #1; see "ATS & Resume Checks"; see "key areas to check how easily your resume can be read by ATS systems and recruiters."; see "Actionable Changes"; see "Passed Checks"
+4. The skill evidence table → click css "a[href*='resume-analyser?id=']" #1; see "Skill Evidence"; see "skills found"; see "Skills with good evidence"; see "Evidence"; see "Last used"
+5. Every skill shows after the "skills found" toggle → click css "a[href*='resume-analyser?id=']" #1; click css "button[aria-expanded='false']:has-text('skills found')" if there; see "Skill Evidence"; not see "undefined"
+6. The skills without evidence come with a tip → click css "a[href*='resume-analyser?id=']" #1; see "Skills without supporting evidence"; see "Tip: Add specific projects, responsibilities or achievements to show how you have used these skills in practice."
+7. Download and Analysis history are there → click css "a[href*='resume-analyser?id=']" #1; see "Download report (PDF)"; see "Analysis history"
+8. Analysis history goes back to the list → click css "a[href*='resume-analyser?id=']" #1; click "Analysis history"; url not has "id="; see "Analysis History"
+9. Back goes back to the list → click css "a[href*='resume-analyser?id=']" #1; see "Your Resume Analysis"; click css "[aria-label='Back']"; url not has "id="; see "Analysis History"
+10. Reloading the report keeps it → click css "a[href*='resume-analyser?id=']" #1; reload; see "Your Resume Analysis"; see "Resume Score"
+11. No broken values in the report → click css "a[href*='resume-analyser?id=']" #1; not see "undefined"; not see "NaN"; not see "[object Object]"; not see "Loading your report…"
+12. Download report (PDF) opens the print dialog, and the printed report has every part → click css "a[href*='resume-analyser?id=']" #1; see "Resume Score"; print "Download report (PDF)"; see "Resume Score"; see "ATS & Resume Checks"; see "Skill Evidence"; not see "Analysis history"; not see "Download report (PDF)"
+13. The report loads in time and once → click css "a[href*='resume-analyser?id=']" #1; wait 2s; api "resume-analyses/" status 200; api "resume-analyses/" under 3s; api "resume-analyses/" at most 1 time
 
 ## Upload box
 1. Analyse resume opens the upload box → click "Analyse resume"; see "Upload resume"; see "Check how ATS systems read your resume and get clear fixes to improve it."; see "PDF, DOC or DOCX (5 MB max)"
@@ -53,16 +75,42 @@ The app's "Test as" (or `--auth=out|in|both` on the command) overrides this line
 1. An unknown report id says so → open "/apps/resume-analyser?id=qa-bot-no-such-report"; see "We couldn’t find this resume analysis."; see "Analyse a resume"
 2. Analyse a resume goes back to the history → open "/apps/resume-analyser?id=qa-bot-no-such-report"; click "Analyse a resume"; url not has "id="; see "Analysis History"
 
-## Analyse a real resume [local]
-1. Proceed analyses the resume and opens its report → click "Analyse resume"; upload "resumes/Manikandan_Resume.pdf"; click "Proceed"; wait 20s; url has "id="; see "Your Resume Analysis"
-2. Signed out, only the score shows with a prompt for the rest → click "Analyse resume"; upload "resumes/Manikandan_Resume.pdf"; click "Proceed"; wait 20s; see "Resume Score"; see "See the complete picture"; see "View full analysis"; not see "Skill Evidence"
-3. An unreadable file gets a clear error → click "Analyse resume"; upload "files/big-resume.pdf"; see "File is too large"
+## Analyse a real resume [local] [test] [signed out]
+1. Signed out, Proceed analyses the resume and shows only the score with a prompt for the rest (nothing is saved) → click "Analyse resume"; upload "resumes/Manikandan_Resume.pdf"; send "/ats/check"; send "resume-analyses"; click "Proceed"; wait 30s; see "Resume Score"; see "See the complete picture"; see "View full analysis"; not see "Skill Evidence"; ui "Signed-out score" around "Resume Score"
 
-## Full report [local] [signed in]
-1. The full report has every part → click "Analyse resume"; upload "resumes/Manikandan_Resume.pdf"; click "Proceed"; wait 20s; see "Your Resume Analysis"; see "Resume Score"; see "Checks passed"; see "Need attention"; see "Issues to fix"; see "ATS & Resume Checks"; see "Skill Evidence"
-2. The report has a download and history link → click "Analyse resume"; upload "resumes/Manikandan_Resume.pdf"; click "Proceed"; wait 20s; see "Download report (PDF)"; see "Analysis history"
-3. The new report is in Analysis History → click "Analyse resume"; upload "resumes/Manikandan_Resume.pdf"; click "Proceed"; wait 20s; url has "id="; click "Analysis history"; see "Manikandan_Resume"; see "View Analysis"
-4. The analyse call answers in time → click "Analyse resume"; upload "resumes/Manikandan_Resume.pdf"; click "Proceed"; wait 20s; api "analys" under 30s; api "analys" at most 1 time
+## Analyse a real resume [local] [test] [signed in]
+One condition, so each run adds just one report to the logged-in account's Analysis History.
+1. Proceed analyses the resume, opens the full report, saves it to Analysis History → click "Analyse resume"; upload "resumes/Manikandan_Resume.pdf"; send "/ats/check"; send "resume-analyses"; click "Proceed"; wait 30s; url has "id="; see "Your Resume Analysis"; see "Resume Score"; see "Checks passed"; see "Need attention"; see "Issues to fix"; see "things to fix first"; see "ATS & Resume Checks"; see "Skill Evidence"; see "Download report (PDF)"; api "/ats/check" status 200; api "/ats/check" under 60s; api "/ats/check" at most 1 time; api "resume-analyses" at most 1 time; ui "New report: score" around "Resume Score"; ui "New report: ATS checks" around "ATS & Resume Checks"; ui "New report: skill evidence" around "Skill Evidence"; click "Analysis history"; url not has "id="; see "Manikandan_Resume"; see "View Analysis"
+
+## Every resume in resumes/ [local] [test] [signed out]
+Each resume in the qa-bot resumes/ folder is uploaded and really analysed (signed out nothing is saved): the score and the prompt for the rest must show.
+1. ArunKumar_S.pdf is analysed and gets a score → click "Analyse resume"; upload "resumes/ArunKumar_S.pdf"; see "ArunKumar_S.pdf"; send "/ats/check"; send "resume-analyses"; click "Proceed"; wait 30s; see "Resume Score"; see "View full analysis"; not see "Unsupported file format"; not see "undefined"; not see "NaN"
+2. Killivalavan_S.docx is analysed and gets a score → click "Analyse resume"; upload "resumes/Killivalavan_S.docx"; see "Killivalavan_S.docx"; send "/ats/check"; send "resume-analyses"; click "Proceed"; wait 30s; see "Resume Score"; see "View full analysis"; not see "Unsupported file format"; not see "undefined"; not see "NaN"
+3. M.Ponnisha -  resume 1 (1).pdf is analysed and gets a score → click "Analyse resume"; upload "resumes/M.Ponnisha -  resume 1 (1).pdf"; see "M.Ponnisha -  resume 1 (1).pdf"; send "/ats/check"; send "resume-analyses"; click "Proceed"; wait 30s; see "Resume Score"; see "View full analysis"; not see "Unsupported file format"; not see "undefined"; not see "NaN"
+4. Manikandan_Resume.pdf is analysed and gets a score → click "Analyse resume"; upload "resumes/Manikandan_Resume.pdf"; see "Manikandan_Resume.pdf"; send "/ats/check"; send "resume-analyses"; click "Proceed"; wait 30s; see "Resume Score"; see "View full analysis"; not see "Unsupported file format"; not see "undefined"; not see "NaN"
+5. Swathi_Resume.docx is analysed and gets a score → click "Analyse resume"; upload "resumes/Swathi_Resume.docx"; see "Swathi_Resume.docx"; send "/ats/check"; send "resume-analyses"; click "Proceed"; wait 30s; see "Resume Score"; see "View full analysis"; not see "Unsupported file format"; not see "undefined"; not see "NaN"
+6. Template_2.pdf is analysed and gets a score → click "Analyse resume"; upload "resumes/Template_2.pdf"; see "Template_2.pdf"; send "/ats/check"; send "resume-analyses"; click "Proceed"; wait 30s; see "Resume Score"; see "View full analysis"; not see "Unsupported file format"; not see "undefined"; not see "NaN"
+7. Template_4.pdf is analysed and gets a score → click "Analyse resume"; upload "resumes/Template_4.pdf"; see "Template_4.pdf"; send "/ats/check"; send "resume-analyses"; click "Proceed"; wait 30s; see "Resume Score"; see "View full analysis"; not see "Unsupported file format"; not see "undefined"; not see "NaN"
+8. VIJAY_ANAND_Resume (2).pdf is analysed and gets a score → click "Analyse resume"; upload "resumes/VIJAY_ANAND_Resume (2).pdf"; see "VIJAY_ANAND_Resume (2).pdf"; send "/ats/check"; send "resume-analyses"; click "Proceed"; wait 30s; see "Resume Score"; see "View full analysis"; not see "Unsupported file format"; not see "undefined"; not see "NaN"
+9. Vijay_Anand_Resume.pdf is analysed and gets a score → click "Analyse resume"; upload "resumes/Vijay_Anand_Resume.pdf"; see "Vijay_Anand_Resume.pdf"; send "/ats/check"; send "resume-analyses"; click "Proceed"; wait 30s; see "Resume Score"; see "View full analysis"; not see "Unsupported file format"; not see "undefined"; not see "NaN"
+10. Vijay_Anand_aq_Resume.pdf is analysed and gets a score → click "Analyse resume"; upload "resumes/Vijay_Anand_aq_Resume.pdf"; see "Vijay_Anand_aq_Resume.pdf"; send "/ats/check"; send "resume-analyses"; click "Proceed"; wait 30s; see "Resume Score"; see "View full analysis"; not see "Unsupported file format"; not see "undefined"; not see "NaN"
+11. dulkar salmaan.pdf is analysed and gets a score → click "Analyse resume"; upload "resumes/dulkar salmaan.pdf"; see "dulkar salmaan.pdf"; send "/ats/check"; send "resume-analyses"; click "Proceed"; wait 30s; see "Resume Score"; see "View full analysis"; not see "Unsupported file format"; not see "undefined"; not see "NaN"
+12. resume-analysis.pdf is analysed and gets a score → click "Analyse resume"; upload "resumes/resume-analysis.pdf"; see "resume-analysis.pdf"; send "/ats/check"; send "resume-analyses"; click "Proceed"; wait 30s; see "Resume Score"; see "View full analysis"; not see "Unsupported file format"; not see "undefined"; not see "NaN"
+
+## Every resume in resumes/ [local] [test] [signed in]
+Each resume is uploaded, really analysed and saved: its full report must show, and it must be in Analysis History. This adds 12 reports to the logged-in account per run.
+1. ArunKumar_S.pdf: full report and in Analysis History → click "Analyse resume"; upload "resumes/ArunKumar_S.pdf"; see "ArunKumar_S.pdf"; send "/ats/check"; send "resume-analyses"; click "Proceed"; wait 30s; url has "id="; see "Your Resume Analysis"; see "Resume Score"; see "Checks passed"; see "Issues to fix"; see "ATS & Resume Checks"; see "Skill Evidence"; not see "undefined"; not see "NaN"; print "Download report (PDF)"; see "Resume Score"; screen; click "Analysis history"; see "ArunKumar_S"
+2. Killivalavan_S.docx: full report and in Analysis History → click "Analyse resume"; upload "resumes/Killivalavan_S.docx"; see "Killivalavan_S.docx"; send "/ats/check"; send "resume-analyses"; click "Proceed"; wait 30s; url has "id="; see "Your Resume Analysis"; see "Resume Score"; see "Checks passed"; see "Issues to fix"; see "ATS & Resume Checks"; see "Skill Evidence"; not see "undefined"; not see "NaN"; print "Download report (PDF)"; see "Resume Score"; screen; click "Analysis history"; see "Killivalavan_S"
+3. M.Ponnisha -  resume 1 (1).pdf: full report and in Analysis History → click "Analyse resume"; upload "resumes/M.Ponnisha -  resume 1 (1).pdf"; see "M.Ponnisha -  resume 1 (1).pdf"; send "/ats/check"; send "resume-analyses"; click "Proceed"; wait 30s; url has "id="; see "Your Resume Analysis"; see "Resume Score"; see "Checks passed"; see "Issues to fix"; see "ATS & Resume Checks"; see "Skill Evidence"; not see "undefined"; not see "NaN"; print "Download report (PDF)"; see "Resume Score"; screen; click "Analysis history"; see "M.Ponnisha -  resume 1 (1)"
+4. Manikandan_Resume.pdf: full report and in Analysis History → click "Analyse resume"; upload "resumes/Manikandan_Resume.pdf"; see "Manikandan_Resume.pdf"; send "/ats/check"; send "resume-analyses"; click "Proceed"; wait 30s; url has "id="; see "Your Resume Analysis"; see "Resume Score"; see "Checks passed"; see "Issues to fix"; see "ATS & Resume Checks"; see "Skill Evidence"; not see "undefined"; not see "NaN"; print "Download report (PDF)"; see "Resume Score"; screen; click "Analysis history"; see "Manikandan_Resume"
+5. Swathi_Resume.docx: full report and in Analysis History → click "Analyse resume"; upload "resumes/Swathi_Resume.docx"; see "Swathi_Resume.docx"; send "/ats/check"; send "resume-analyses"; click "Proceed"; wait 30s; url has "id="; see "Your Resume Analysis"; see "Resume Score"; see "Checks passed"; see "Issues to fix"; see "ATS & Resume Checks"; see "Skill Evidence"; not see "undefined"; not see "NaN"; print "Download report (PDF)"; see "Resume Score"; screen; click "Analysis history"; see "Swathi_Resume"
+6. Template_2.pdf: full report and in Analysis History → click "Analyse resume"; upload "resumes/Template_2.pdf"; see "Template_2.pdf"; send "/ats/check"; send "resume-analyses"; click "Proceed"; wait 30s; url has "id="; see "Your Resume Analysis"; see "Resume Score"; see "Checks passed"; see "Issues to fix"; see "ATS & Resume Checks"; see "Skill Evidence"; not see "undefined"; not see "NaN"; print "Download report (PDF)"; see "Resume Score"; screen; click "Analysis history"; see "Template_2"
+7. Template_4.pdf: full report and in Analysis History → click "Analyse resume"; upload "resumes/Template_4.pdf"; see "Template_4.pdf"; send "/ats/check"; send "resume-analyses"; click "Proceed"; wait 30s; url has "id="; see "Your Resume Analysis"; see "Resume Score"; see "Checks passed"; see "Issues to fix"; see "ATS & Resume Checks"; see "Skill Evidence"; not see "undefined"; not see "NaN"; print "Download report (PDF)"; see "Resume Score"; screen; click "Analysis history"; see "Template_4"
+8. VIJAY_ANAND_Resume (2).pdf: full report and in Analysis History → click "Analyse resume"; upload "resumes/VIJAY_ANAND_Resume (2).pdf"; see "VIJAY_ANAND_Resume (2).pdf"; send "/ats/check"; send "resume-analyses"; click "Proceed"; wait 30s; url has "id="; see "Your Resume Analysis"; see "Resume Score"; see "Checks passed"; see "Issues to fix"; see "ATS & Resume Checks"; see "Skill Evidence"; not see "undefined"; not see "NaN"; print "Download report (PDF)"; see "Resume Score"; screen; click "Analysis history"; see "VIJAY_ANAND_Resume (2)"
+9. Vijay_Anand_Resume.pdf: full report and in Analysis History → click "Analyse resume"; upload "resumes/Vijay_Anand_Resume.pdf"; see "Vijay_Anand_Resume.pdf"; send "/ats/check"; send "resume-analyses"; click "Proceed"; wait 30s; url has "id="; see "Your Resume Analysis"; see "Resume Score"; see "Checks passed"; see "Issues to fix"; see "ATS & Resume Checks"; see "Skill Evidence"; not see "undefined"; not see "NaN"; print "Download report (PDF)"; see "Resume Score"; screen; click "Analysis history"; see "Vijay_Anand_Resume"
+10. Vijay_Anand_aq_Resume.pdf: full report and in Analysis History → click "Analyse resume"; upload "resumes/Vijay_Anand_aq_Resume.pdf"; see "Vijay_Anand_aq_Resume.pdf"; send "/ats/check"; send "resume-analyses"; click "Proceed"; wait 30s; url has "id="; see "Your Resume Analysis"; see "Resume Score"; see "Checks passed"; see "Issues to fix"; see "ATS & Resume Checks"; see "Skill Evidence"; not see "undefined"; not see "NaN"; print "Download report (PDF)"; see "Resume Score"; screen; click "Analysis history"; see "Vijay_Anand_aq_Resume"
+11. dulkar salmaan.pdf: full report and in Analysis History → click "Analyse resume"; upload "resumes/dulkar salmaan.pdf"; see "dulkar salmaan.pdf"; send "/ats/check"; send "resume-analyses"; click "Proceed"; wait 30s; url has "id="; see "Your Resume Analysis"; see "Resume Score"; see "Checks passed"; see "Issues to fix"; see "ATS & Resume Checks"; see "Skill Evidence"; not see "undefined"; not see "NaN"; print "Download report (PDF)"; see "Resume Score"; screen; click "Analysis history"; see "dulkar salmaan"
+12. resume-analysis.pdf: full report and in Analysis History → click "Analyse resume"; upload "resumes/resume-analysis.pdf"; see "resume-analysis.pdf"; send "/ats/check"; send "resume-analyses"; click "Proceed"; wait 30s; url has "id="; see "Your Resume Analysis"; see "Resume Score"; see "Checks passed"; see "Issues to fix"; see "ATS & Resume Checks"; see "Skill Evidence"; not see "undefined"; not see "NaN"; print "Download report (PDF)"; see "Resume Score"; screen; click "Analysis history"; see "resume-analysis"
 
 ## API [desktop] [signed in]
 1. The history list loads with 200 → wait 2s; api "resume-analyses" status 200
@@ -78,10 +126,12 @@ Each line gives one picture of that part of the page with every piece numbered, 
 5. Upload error → click "Analyse resume"; upload "files/photo.png"; see "Unsupported file format"; ui "Upload error" css "[role='dialog']"
 6. Signed-out report link → open "/apps/resume-analyser?id=qa-bot-no-such-report"; ui "Log in to see this analysis" around "Log in to see this analysis"
 
-## UI report [desktop] [local] [signed in]
-1. Score summary → click "Analyse resume"; upload "resumes/Manikandan_Resume.pdf"; click "Proceed"; wait 20s; ui "Score" around "Resume Score"
-2. ATS checks → click "Analyse resume"; upload "resumes/Manikandan_Resume.pdf"; click "Proceed"; wait 20s; ui "ATS & Resume Checks" around "ATS & Resume Checks"
-3. Skill evidence → click "Analyse resume"; upload "resumes/Manikandan_Resume.pdf"; click "Proceed"; wait 20s; ui "Skill Evidence" around "Skill Evidence"
+## UI from History [desktop] [signed in]
+1. A history row → ui "History row" css "a[href*='resume-analyser?id=']" #1
+2. Score summary → click css "a[href*='resume-analyser?id=']" #1; ui "Score" around "Resume Score"
+3. Top fixes → click css "a[href*='resume-analyser?id=']" #1; ui "Top fixes" around "things to fix first"
+4. ATS checks → click css "a[href*='resume-analyser?id=']" #1; ui "ATS & Resume Checks" around "ATS & Resume Checks"
+5. Skill evidence → click css "a[href*='resume-analyser?id=']" #1; ui "Skill Evidence" around "Skill Evidence"
 
 ## UI [mobile]
 1. Page header → ui "Header (mobile)" around "Resume analyser"
@@ -89,5 +139,4 @@ Each line gives one picture of that part of the page with every piece numbered, 
 3. Bottom menu bar → ui "Bottom bar" css "nav[aria-label='Main']"
 
 ## Not automated (checked by hand)
-1. Download report (PDF) saves the report as a PDF (the browser's print dialog)
-2. Show more in Analysis History when there are more reports than one page
+1. Saving the PDF from the print dialog itself (the bot checks the dialog opens and how the page prints)

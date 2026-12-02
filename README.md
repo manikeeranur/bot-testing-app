@@ -52,7 +52,7 @@ uv pip install --python .venv/bin/python -e .
 |---|---|
 | `--mobile` / `--both` | Phone size (390×844), or desktop and phone. Default desktop. |
 | `--signed-in` | Opens a visible Chrome window; you log in / sign up there and type the OTP yourself. The login box opens by itself; the bot notices you're in and carries on (Enter alone doesn't skip the login). Every signed-in run clears the last login and asks again. Token refresh is let through so you stay signed in; every other write is still blocked on test / prod. |
-| `--hidden` | Run in the background (by default every run opens a visible Chrome window you can watch). |
+| `--headed` | Show the browser (by default a run is in the background). A signed-in run always opens the one window you log in in, and every check runs in its one tab. |
 | `--all-files` | Upload every file in `resumes/`. By default each upload is checked with one PDF and one Word file; another file of the same kind is tried only if one fails. (`uploadAllFiles: true` in the rules does the same for one page.) |
 | `--only-page` | Only check the page as it opens (no clicking through). |
 | `--max-steps=80` | Steps per page (default 80; 25 per page with `all`). |

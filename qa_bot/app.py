@@ -301,8 +301,8 @@ def push_common(args: list[str], opts: dict) -> None:
         if not re.fullmatch(r"[a-z0-9-]+\.md", cond, re.I) or not (RULES / cond).exists():
             raise ValueError("Pick a conditions file from the list.")
         args.append(f"--conditions={cond}")
-    if not truthy(opts.get("headed")):
-        args.append("--hidden")
+    if truthy(opts.get("headed")):
+        args.append("--headed")
     n = js_number(opts.get("maxSteps"))
     if isinstance(n, (int, float)) and not math.isnan(n) and n > 0:
         args.append(f"--max-steps={js_str(n)}")
