@@ -57,6 +57,31 @@ The app's "Test as" (or `--auth=out|in|both` on the command) overrides this line
 9. Filling a field raises the completeness → forget "resumeBuilder"; remember number "Resume completeness"; type "Qa" in "First Name"; type "Bot" in "Last Name"; wait 1s; number "Resume completeness" is not remembered
 10. What you type is kept after a reload (Auto Saved) → forget "resumeBuilder"; type "QaBotName" in "First Name"; wait 2s; reload; value "First Name" is "QaBotName"
 
+## Personal details: positive
+1. A real GitHub link is accepted → forget "resumeBuilder"; type "https://github.com/qa-bot" in "GitHub (optional)"; press "Tab"; not see "Enter a valid GitHub URL"
+2. A real website link is accepted → forget "resumeBuilder"; type "https://qa-bot.dev" in "Portfolio / Website (optional)"; press "Tab"; not see "Enter a valid URL"
+3. A LinkedIn country sub-domain is accepted → forget "resumeBuilder"; type "https://in.linkedin.com/in/qa-bot" in "LinkedIn (optional)"; press "Tab"; not see "Enter a valid LinkedIn URL"
+4. A number starting with 0 keeps its last 10 digits → forget "resumeBuilder"; type "09876543210" in "Mobile number"; value "Mobile number" is "9876543210"
+5. The mobile box shows India's dial code until a country is picked → forget "resumeBuilder"; see "+91"
+6. Picking a country changes the dial code → forget "resumeBuilder"; type "Singapore" in "Country"; click "Singapore"; see "+65"
+7. First and last name make 10% → forget "resumeBuilder"; type "Qa" in "First Name"; type "Bot" in "Last Name"; see "10%"
+8. Name, email, mobile and city make 40% → forget "resumeBuilder"; type "Qa" in "First Name"; type "Bot" in "Last Name"; type "qa.bot@example.com" in "Email ID"; type "9876543210" in "Mobile number"; type "Chennai, Tamilnadu" in "City, State"; see "40%"
+9. Job Target is kept after a reload → forget "resumeBuilder"; type "QA Engineer" in "Job Target"; wait 2s; reload; value "Job Target" is "QA Engineer"
+
+## Personal details: negative
+1. A link error waits until you leave the box → forget "resumeBuilder"; type "bad link" in "LinkedIn (optional)"; not see "Enter a valid LinkedIn URL"
+2. An ftp link is flagged → forget "resumeBuilder"; type "ftp://qa-bot.dev" in "Portfolio / Website (optional)"; press "Tab"; see "Enter a valid URL"
+3. A link without a domain ending is flagged → forget "resumeBuilder"; type "https://localhost" in "Portfolio / Website (optional)"; press "Tab"; see "Enter a valid URL"
+4. A look-alike LinkedIn domain is flagged → forget "resumeBuilder"; type "https://linkedin.com.evil.io/in/qa" in "LinkedIn (optional)"; press "Tab"; see "Enter a valid LinkedIn URL"
+5. A GitHub link in the LinkedIn box is flagged → forget "resumeBuilder"; type "https://github.com/qa-bot" in "LinkedIn (optional)"; press "Tab"; see "Enter a valid LinkedIn URL"
+6. A LinkedIn link in the GitHub box is flagged → forget "resumeBuilder"; type "https://www.linkedin.com/in/qa-bot" in "GitHub (optional)"; press "Tab"; see "Enter a valid GitHub URL"
+7. Fixing a flagged link clears the error → forget "resumeBuilder"; type "bad link" in "LinkedIn (optional)"; press "Tab"; see "Enter a valid LinkedIn URL"; type "https://www.linkedin.com/in/qa-bot" in "LinkedIn (optional)"; press "Tab"; not see "Enter a valid LinkedIn URL"
+8. Emptying a flagged link clears the error (links are optional) → forget "resumeBuilder"; type "portfolio" in "Portfolio / Website (optional)"; press "Tab"; see "Enter a valid URL"; type "" in "Portfolio / Website (optional)"; press "Tab"; not see "Enter a valid URL"
+9. Letters only leave the mobile box empty → forget "resumeBuilder"; type "abcdefghij" in "Mobile number"; value "Mobile number" is ""
+10. Spaces only do not count as a name → forget "resumeBuilder"; remember number "Resume completeness"; type "   " in "First Name"; type "   " in "Last Name"; wait 1s; number "Resume completeness" is remembered
+11. An email without @ is kept with no message (the code has no email check) → forget "resumeBuilder"; type "not-an-email" in "Email ID"; press "Tab"; value "Email ID" is "not-an-email"; not see "valid email"
+12. A 150-character first name is kept in full (the code sets no max length) → forget "resumeBuilder"; type "QabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabot" in "First Name"; value "First Name" is "QabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabotQabot"
+
 ## Sections
 1. Education has an entry with its fields → forget "resumeBuilder"; see "School"; see "Degree"; see "I currently study here"; see "Grade (optional)"; see "Add new education"
 2. Add new education adds a second entry → forget "resumeBuilder"; count css "button[aria-label='Delete New education']" is 1; click "Add new education"; count css "button[aria-label='Delete New education']" is 2
@@ -68,11 +93,40 @@ The app's "Test as" (or `--auth=out|in|both` on the command) overrides this line
 8. A custom section can be added → forget "resumeBuilder"; click "+ Add Custom section"; see "Custom section"
 9. The summary box has its toolbar → see "Professional Summary"; count css "[aria-label='Bold']" at least 1; count css "[aria-label='Bulleted list']" at least 1
 
+## Sections: positive
+1. An education entry is named after its degree and school → forget "resumeBuilder"; type "B.Tech" in "Degree"; type "IIT Madras" in "School"; see "B.Tech at IIT Madras"; count css "button[aria-label='Delete B.Tech at IIT Madras']" is 1
+2. Collapsing a named entry hides its fields → forget "resumeBuilder"; type "IIT Madras" in "School"; click css "[aria-label='Collapse IIT Madras']"; count css "input[placeholder='Enter school or college']" is 0; see "IIT Madras"
+3. A start month can be picked → forget "resumeBuilder"; click "Select month"; click "Previous year"; click "Previous year"; click css "[aria-label='March 2024']"; count css "[aria-label='Start date: Mar 2024']" is 1
+4. I currently work here makes the end date Present → forget "resumeBuilder"; click css "label:has-text('I currently work here')"; value "End date" is "Present"
+5. A skill is added as a chip → forget "resumeBuilder"; type "React" in "Type a skill and press Enter"; press "Enter"; count css "[aria-label='Skills'] [role='row']" is 1; value "Type a skill and press Enter" is ""
+6. A skill raises the completeness → forget "resumeBuilder"; remember number "Resume completeness"; type "React" in "Type a skill and press Enter"; press "Enter"; wait 1s; number "Resume completeness" is not remembered
+7. A language is added as a chip → forget "resumeBuilder"; type "Tamil" in "Add a language"; press "Enter"; count css "[aria-label='Languages'] [role='row']" is 1
+8. A summary raises the completeness → forget "resumeBuilder"; remember number "Resume completeness"; type "I build test bots." in "Professional Summary"; wait 1s; number "Resume completeness" is not remembered
+9. The summary heading can be renamed → forget "resumeBuilder"; click css "[aria-label='Rename Professional Summary']"; type "About me" in "Section name"; press "Enter"; see "About me"; count css "[aria-label='Rename About me']" is 1
+10. A custom section can be renamed → forget "resumeBuilder"; click "+ Add Custom section"; click css "[aria-label='Rename Custom section']"; type "Awards" in "Section name"; press "Enter"; see "Awards"; count css "[aria-label='Remove Awards']" is 1
+11. A custom section can be removed → forget "resumeBuilder"; click "+ Add Custom section"; count css "[aria-label='Remove Custom section']" is 1; click css "[aria-label='Remove Custom section']"; count css "[aria-label='Remove Custom section']" is 0
+12. Skills and a custom section are kept after a reload → forget "resumeBuilder"; type "React" in "Type a skill and press Enter"; press "Enter"; click "+ Add Custom section"; wait 2s; reload; count css "[aria-label='Skills'] [role='row']" is 1; count css "[aria-label='Remove Custom section']" is 1
+
+## Sections: negative
+1. The same skill again in other letters stays one chip → forget "resumeBuilder"; type "React" in "Type a skill and press Enter"; press "Enter"; type "react" in "Type a skill and press Enter"; press "Enter"; count css "[aria-label='Skills'] [role='row']" is 1; value "Type a skill and press Enter" is "react"
+2. An empty skill is not added → forget "resumeBuilder"; type "   " in "Type a skill and press Enter"; press "Enter"; count css "[aria-label='Skills'] [role='row']" is 0
+3. A blank section name keeps the old name → forget "resumeBuilder"; click "+ Add Custom section"; click css "[aria-label='Rename Custom section']"; type "" in "Section name"; press "Enter"; count css "[aria-label='Remove Custom section']" is 1
+4. Escape cancels a rename → forget "resumeBuilder"; click "+ Add Custom section"; click css "[aria-label='Rename Custom section']"; type "Nope" in "Section name"; press "Escape"; count css "[aria-label='Remove Custom section']" is 1; count css "[aria-label='Remove Nope']" is 0
+5. Deleting the only education entry leaves none → forget "resumeBuilder"; click css "button[aria-label='Delete New education']"; count css "button[aria-label='Delete New education']" is 0; see "Add new education"
+6. An end month before the start month is kept with no message (the code has no date-order check) → forget "resumeBuilder"; click "Select month"; click css "[aria-label='March 2026']"; click "Select month"; click css "[aria-label='January 2026']"; count css "[aria-label='Start date: Mar 2026']" is 1; count css "[aria-label='End date: Jan 2026']" is 1
+
 ## Preview and templates
 1. Change Template lists the templates → click "Change Template"; see "Choose a template"; see "Your details stay the same. Only the layout changes."; not see "Change Template"
 2. The current template is marked → click "Change Template"; count css "[aria-label='Navy Data (current template)']" is 1
 3. Picking another template switches the editor → click "Change Template"; click css "[aria-label='Choose the Coral Minimal template']"; url has "/templates/coral-minimal"; see "Coral Minimal template"
 4. Your details stay when the template changes → forget "resumeBuilder"; type "KeepMe" in "First Name"; wait 2s; click "Change Template"; click css "[aria-label='Choose the Coral Minimal template']"; url has "coral-minimal"; value "First Name" is "KeepMe"
+5. The last template in the chooser switches too → click "Change Template"; click css "[aria-label='Choose the Formal Underline template']"; url has "/templates/formal-underline"; see "Formal Underline template"
+6. Skills stay when the template changes → forget "resumeBuilder"; type "React" in "Type a skill and press Enter"; press "Enter"; wait 2s; click "Change Template"; click css "[aria-label='Choose the Clean Sans template']"; url has "clean-sans"; count css "[aria-label='Skills'] [role='row']" is 1
+7. The hidden Modern Sidebar template still opens from its link → open "/apps/resume-builder/templates/modern-sidebar"; see "Modern Sidebar template"; not see "Template not found"
+
+## Template URLs: negative
+1. A slug in capitals is not found (slugs are exact) → open "/apps/resume-builder/templates/Navy-Data"; see "Template not found"; not see "Change Template"
+2. A template name with spaces is not found → open "/apps/resume-builder/templates/navy%20data"; see "Template not found"
 
 ## Download and analyser [signed out]
 1. Download asks you to create an account → click "Download Resume"; see "Create an account to download resume"
@@ -93,10 +147,24 @@ The app's "Test as" (or `--auth=out|in|both` on the command) overrides this line
 4. Escape does not close the upload box (only Close does) → forget "resumeBuilder"; click "Import resume"; see "5 MB max"; press "Escape"; see "5 MB max"
 5. Close closes the upload box → forget "resumeBuilder"; click "Import resume"; see "5 MB max"; click css "[aria-label='Close']"; not see "5 MB max"
 
+## Import resume: positive
+1. The upload box names the editor's formats → forget "resumeBuilder"; click "Import resume"; see "Upload your resume as a PDF or DOCX and we'll fill in the form for you."; see "PDF or DOCX (5 MB max)"
+2. A PDF is accepted and listed → forget "resumeBuilder"; click "Import resume"; upload "resumes/Manikandan_Resume.pdf"; see "Manikandan_Resume.pdf"; see "Change resume"; not see "Unsupported file format"; not see "File is too large"
+3. A DOCX is accepted and listed → forget "resumeBuilder"; click "Import resume"; upload "resumes/Swathi_Resume.docx"; see "Swathi_Resume.docx"; not see "Unsupported file format"
+
+## Import resume: negative
+1. An image says which formats to use → forget "resumeBuilder"; click "Import resume"; upload "files/photo.png"; see "Unsupported file format"; see "Please upload your resume as a PDF or DOCX file."
+2. A text file is refused → forget "resumeBuilder"; click "Import resume"; upload "files/README.md"; see "Unsupported file format"
+3. A good file after a refused one clears the error → forget "resumeBuilder"; click "Import resume"; upload "files/photo.png"; see "Unsupported file format"; upload "resumes/Manikandan_Resume.pdf"; not see "Unsupported file format"; see "Manikandan_Resume.pdf"
+4. A file over 5 MB offers another file → forget "resumeBuilder"; click "Import resume"; upload "files/big-resume.pdf"; see "File is too large"; see "Choose another file"
+
 ## Photo
 1. Choosing a photo opens the crop box → forget "resumeBuilder"; upload "files/photo.png"; see "Crop your photo"; see "Save photo"; see "Cancel"
 2. Cancel closes the crop box and adds no photo → forget "resumeBuilder"; upload "files/photo.png"; click "Cancel"; not see "Crop your photo"; see "Upload photo"
 3. A photo over 5 MB is refused → forget "resumeBuilder"; upload "files/big-photo.png"; see "File must be 5 MB or smaller."; not see "Crop your photo"
+4. Escape closes the crop box and adds no photo → forget "resumeBuilder"; upload "files/photo.png"; see "Crop your photo"; press "Escape"; not see "Crop your photo"; see "Upload photo"
+5. (negative) A refused big photo leaves the photo empty → forget "resumeBuilder"; upload "files/big-photo.png"; see "File must be 5 MB or smaller."; see "Upload photo"; not see "Change photo"
+6. (negative) A PDF chosen as the photo is not refused (the code checks only the size; the type filter is only the file dialog's) → forget "resumeBuilder"; upload "resumes/Manikandan_Resume.pdf"; see "Crop your photo"
 
 ## Reorder
 1. Education starts above Work Experience → forget "resumeBuilder"; order "Education" before "Work Experience"
@@ -124,6 +192,14 @@ The app's "Test as" (or `--auth=out|in|both` on the command) overrides this line
 ## Leave warning
 1. Leaving with changes asks to download first → forget "resumeBuilder"; type "LeaveTest" in "First Name"; wait 1s; click "Jobs"; see "Download your resume before you leave?"; see "Leave without downloading"; see "Download resume"
 2. Leave without downloading goes on → forget "resumeBuilder"; type "LeaveTest" in "First Name"; wait 1s; click "Jobs"; click "Leave without downloading"; url has "/apps/jobs"
+3. (negative) Nothing typed, leaving gives no warning → forget "resumeBuilder"; click "Jobs"; not see "Download your resume before you leave?"; url has "/apps/jobs"
+4. Escape on the warning keeps you on the editor with your text → forget "resumeBuilder"; type "LeaveTest" in "First Name"; wait 1s; click "Jobs"; see "Download your resume before you leave?"; press "Escape"; not see "Download your resume before you leave?"; url has "/templates/navy-data"; value "First Name" is "LeaveTest"
+
+## Back and reload
+1. (negative) Back with nothing typed leaves at once → open "/apps/resume-builder/templates"; forget "resumeBuilder"; open "/apps/resume-builder/templates/navy-data"; back; not see "Download your resume before you leave?"; url not has "/navy-data"
+2. Back with changes asks first and stays on the editor → open "/apps/resume-builder/templates"; forget "resumeBuilder"; open "/apps/resume-builder/templates/navy-data"; type "BackTest" in "First Name"; wait 1s; back; see "Download your resume before you leave?"; url has "/templates/navy-data"
+3. Leave without downloading after Back goes to the page before → open "/apps/resume-builder/templates"; forget "resumeBuilder"; open "/apps/resume-builder/templates/navy-data"; type "BackTest" in "First Name"; wait 1s; back; click "Leave without downloading"; url not has "/navy-data"; see "Choose a template"
+4. A reload asks nothing and keeps the text → forget "resumeBuilder"; type "ReloadTest" in "First Name"; wait 2s; reload; not see "Download your resume before you leave?"; value "First Name" is "ReloadTest"
 
 ## Resume builder home [signed out]
 1. Signed out, the home opens (it is not sent to the templates) → open "/apps/resume-builder"; wait 2s; url not has "/templates"; see "Resume builder"; see "Create resume"
@@ -187,3 +263,6 @@ Each line gives one picture of that part of the page with every piece numbered, 
 ## Not automated (checked by hand)
 1. Dragging with the mouse (the arrow keys on the same handle are checked above)
 2. Reordering entries inside a section (two entries both named "New education" can't be told apart)
+3. Typed details showing on the preview: the preview is a generated PDF (POST …/resume/generate, answered by the bot on test / prod), so its text can't be read by a step
+4. The month picker's year limits (1900 to 20 years ahead): reaching them takes dozens of clicks
+5. A real photo upload on test / prod (the upload POST is answered by the bot); see "Photo upload [local]"
