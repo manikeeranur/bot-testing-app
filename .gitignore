@@ -9,3 +9,7 @@ __pycache__/
 *.egg-info/
 .DS_Store
 .playwright-mcp/
+# test files made from real resumes (personal data): kept on this Mac only, see files/README.md
+files/UPPER-CASE.PDF
+files/resume.doc
+files/exactly-5mb.pdf

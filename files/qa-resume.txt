@@ -1,0 +1,5 @@
+QA Test Candidate
+Data Analyst
+Skills: SQL, Excel, Python, Power BI
+Experience: 2 years as a data analyst at Example Corp, building sales dashboards and SQL reports.
+Education: B.Sc. Computer Science

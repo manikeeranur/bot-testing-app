@@ -1,0 +1,2 @@
+Plain text resume
+Name: QA Bot

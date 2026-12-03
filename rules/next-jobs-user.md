@@ -149,6 +149,70 @@ Each line gives one picture of that part of the page with every piece numbered, 
 5. Menu sheet → click "Menu"; see "Resume Builder"; ui "Menu sheet" css "[role='dialog']"
 6. Pagination → ui "Pagination (mobile)" css "nav[aria-label='Pagination Navigation']"
 
+## Search: positive [desktop]
+1. Spaces round the word are trimmed in the URL → type "  zzqxw  " in "Search"; wait 1s; url has "q=zzqxw"; url not has "q=+"
+2. A search link opens with the word in the box and its results → open "/apps/jobs?q=zzqxw"; value "Search" is "zzqxw"; see "No jobs match these filters"
+3. Reload keeps the search → type "zzqxw" in "Search"; press "Enter"; see "No jobs match these filters"; reload; url has "q=zzqxw"; value "Search" is "zzqxw"; see "No jobs match these filters"
+4. A new search starts again on page 1 → click "2"; url has "page=2"; type "zzqxw" in "Search"; wait 1s; url not has "page="
+5. Clear filters also empties the search box → type "zzqxw" in "Search"; press "Enter"; click "Clear filters"; see "jobs found"; url not has "q="; value "Search" is ""
+6. Emptying the box brings the full list back → remember number "jobs found"; type "zzqxw" in "Search"; see "No jobs match these filters"; type "" in "Search"; wait 1s; url not has "q="; number "jobs found" is remembered
+
+## Search: negative [desktop]
+1. One letter is not searched (2 letters needed): the full list stays → remember number "jobs found"; type "a" in "Search"; wait 1s; url has "q=a"; number "jobs found" is remembered
+2. Only spaces is no search → type "   " in "Search"; wait 1s; url not has "q="; see "jobs found"
+3. Symbols and markup don't break the page → type "<b>%$#&'" in "Search"; wait 2s; not see "We couldn't load jobs"; not see "undefined"; not see "NaN"; not see "[object Object]"
+4. A 300-character search doesn't break the page → type "zzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxwzzqxw" in "Search"; wait 2s; see "No jobs match these filters"; not see "We couldn't load jobs"
+5. No match: no pagination and no job in the right panel → type "zzqxw" in "Search"; press "Enter"; see "No jobs match these filters"; count css "[aria-label^='Page ']" is 0; see "Pick a job to see its details"; not see "About job"
+6. No match: the count line is gone → type "zzqxw" in "Search"; press "Enter"; see "No jobs match these filters"; not see "jobs found"
+
+## Filters: positive [desktop]
+1. All Filter shows how many filters are picked → pick "Job type" #1; see "All Filter (1)"
+2. Two picks count two → pick "Job type" #1; pick "Location" #1; see "All Filter (2)"
+3. A filter starts again on page 1 → click "2"; url has "page=2"; pick "Job type" #1; url not has "page="
+4. Clear filters takes off the search and every filter → open "/apps/jobs?q=zzqxw&job_type=zzqxw"; click "Clear filters"; see "jobs found"; url not has "q="; url not has "job_type="; see "All Filter"; not see "All Filter (1)"
+
+## Filters: negative [desktop]
+1. An unknown job type in the link finds nothing and offers Clear filters → open "/apps/jobs?job_type=zzqxw"; see "No jobs match these filters"; see "Try a different search or clear a filter."; see "Clear filters"; see "All Filter (1)"
+2. An unknown location finds nothing → open "/apps/jobs?location=zzqxw"; see "No jobs match these filters"; see "Clear filters"
+3. An unknown company finds nothing → open "/apps/jobs?company=zzqxw"; see "No jobs match these filters"; see "Clear filters"
+4. An unknown industry finds nothing → open "/apps/jobs?industry=zzqxw"; see "No jobs match these filters"; see "Clear filters"
+5. An unknown experience band doesn't break the page → open "/apps/jobs?experience=zzqxw"; not see "We couldn't load jobs"; not see "undefined"
+6. Clear filters after an unknown value brings the full list back → open "/apps/jobs?job_type=zzqxw"; click "Clear filters"; see "jobs found"; url not has "job_type="
+7. A location search with no match says so → click "Location"; type "zzqxw" in "Search location"; see "No matches"
+8. A company search with no match says so → click "Company"; type "zzqxw" in "Search company"; see "No matches"
+
+## URL params: negative [desktop]
+1. A page past the end shows the empty state, without Clear filters or pagination → open "/apps/jobs?page=9999"; see "No jobs match these filters"; not see "Clear filters"; count css "[aria-label^='Page ']" is 0
+2. A page that isn't a number opens page 1 → open "/apps/jobs?page=abc"; see "jobs found"; count css "[aria-label='Page 1'][aria-current='page']" is 1
+3. A negative page opens page 1 → open "/apps/jobs?page=-3"; see "jobs found"; count css "[aria-label='Page 1'][aria-current='page']" is 1
+4. Page 0 opens page 1 → open "/apps/jobs?page=0"; see "jobs found"; count css "[aria-label='Page 1'][aria-current='page']" is 1
+5. An unknown tab opens Search → open "/apps/jobs?tab=zzqxw"; see "jobs found"; see "All Filter"; not see "Sign in to see your jobs"
+6. An unknown parameter is ignored → remember number "jobs found"; open "/apps/jobs?zzqxw=1"; number "jobs found" is remembered
+7. A one-letter q in the link is not searched → remember number "jobs found"; open "/apps/jobs?q=a"; number "jobs found" is remembered
+8. A job id that doesn't exist (API 404) says so in the right panel → open "/apps/jobs?job=00000000-0000-0000-0000-000000000000"; see "jobs found"; see "This job isn't available any more"; see "Jobs"
+9. A job page that doesn't exist (API 404) says so → open "/apps/jobs/00000000-0000-0000-0000-000000000000"; see "This job isn't available any more"
+10. A malformed job id (API 422) in the right panel offers Try again, and the list still loads → open "/apps/jobs?job=zzqxw-0000"; see "We couldn't load this job"; see "Try again"; see "jobs found"
+11. A malformed job id on its own page offers Try again → open "/apps/jobs/zzqxw-0000"; see "We couldn't load this job"; see "Try again"
+
+## Reload and back [desktop]
+1. Reload keeps page 2 → click "2"; url has "page=2"; reload; url has "page=2"; count css "[aria-label='Page 2'][aria-current='page']" is 1
+2. Reload keeps the open job → click css "button.line-clamp-2" #2; url has "job="; reload; url has "job="; see "About job"
+3. Reload keeps the filter count → pick "Job type" #1; reload; see "All Filter (1)"
+4. Back from a job's own page returns to the board → open "/apps/jobs?q=zzqxw"; open "/apps/jobs/zzqxw-0000"; back; url has "q=zzqxw"; see "No jobs match these filters"
+
+## Signed out access: negative [signed out] [desktop]
+1. Saved hides the search and filters → open "/apps/jobs?tab=saved"; see "Sign in to see your jobs"; see "Your saved jobs and applications are kept on your account."; not see "All Filter"
+2. Saved on a later page still asks to sign in → open "/apps/jobs?tab=saved&page=2"; see "Sign in to see your jobs"
+3. Sign in on the Saved tab opens the login → open "/apps/jobs?tab=saved"; click "Sign in" #1; see "Log in to save and apply for jobs"
+4. An apply link doesn't open the apply form signed out → click css "button.line-clamp-2" #1; see "About job"; open "/apps/jobs?applymodal=true"; see "About job"; not see "Submit application"; not see "Your details"
+5. Save from the job panel asks to log in → click css "button.line-clamp-2" #1; see "About job"; click css "article button[aria-label='Save job']"; see "Log in to save and apply for jobs"
+
+## Tabs: negative [signed in] [desktop]
+1. Moving to Saved drops the search and filters → type "zzqxw" in "Search"; press "Enter"; pick "Job type" #1 ; click "Saved"; url has "tab=saved"; url not has "q="; url not has "job_type="
+2. Back on Search the full list is shown → open "/apps/jobs?tab=saved&q=zzqxw"; click "Search"; see "jobs found"; url not has "q="
+3. Saved past its last page moves back to a page that has jobs → open "/apps/jobs?tab=saved&page=9999"; url not has "page=9999"
+4. Applied past its last page shows the empty message → open "/apps/jobs?tab=applied&page=9999"; see "You haven't applied to any jobs yet"; see "Jobs you apply to show up here with their status."
+
 ## Not automated (checked by hand)
 1. Quick apply validation messages (name, email, 10-digit mobile, resume) — never submitted on live
 2. Apply on company site opens the employer's page and the button turns into Applied (signed in)
