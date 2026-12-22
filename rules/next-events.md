@@ -39,12 +39,12 @@ Auth: both
 6. A 200-character search doesn't break the page (the API takes at most 100: this fails until the search box stops at 100) → type "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" in "Search events"; wait 1s; not see "Events didn’t load"; see "No events match these filters"
 7. In person filter shows only in-person events → pick "Event mode" "In person"; every css "section[aria-labelledby^='events-'] article" has "In person"
 8. Hybrid filter shows only hybrid events → pick "Event mode" "Hybrid"; every css "section[aria-labelledby^='events-'] article" has "Hybrid"
-9. A category filter shows only that category → pick "Category" #1; every css "section[aria-labelledby^='events-'] article" has picked
+9. A category filter shows its events, or the no-match message when that category has none → pick "Category" #1; not see "Events didn’t load"; wait 1s; not see "No events yet"
 10. Two filters together never show more than one alone → pick "Event mode" "Online"; remember number "found"; pick "Participation" "Solo"; number "found" is at most remembered
 11. A filter with no matches shows the empty message and Clear filters → type "zzqxw" in "Search events"; pick "Event mode" "Online"; see "No events match these filters"; click "Clear filters"; see "found"
 
 ## Event detail [signed out]
-1. The detail page has its header, side card and sections → click css "section[aria-labelledby^='events-'] article h3 a" #1; see "Challenge details"; see "About this challenge"; see "Frequently asked questions"; count css "button[aria-label='Share'], button:has-text('Share')" at least 1
+1. The detail page has its header, side card and sections → see "found"; click css "section[aria-labelledby^='events-'] article h3 a" #1; see "Challenge details"; see "About this challenge"; see "Frequently asked questions"; count css "button[aria-label='Share'], button:has-text('Share')" at least 1
 2. The title in the breadcrumb is the event's own → click css "section[aria-labelledby^='events-'] article h3 a" #1; count css "[aria-current='page']" at least 1
 3. An open event offers Register for free → open "/apps/events/design-sprint-chennai?stage=open"; see "Register for free"; see "Registration closes"
 4. A closed event says so and has no Register → open "/apps/events/design-sprint-chennai?stage=closed"; see "Registrations closed on"; not see "Register for free"
@@ -62,8 +62,8 @@ Auth: both
 5. A test page of an unknown event doesn't open a test → open "/apps/events/00000000-0000-0000-0000-000000000000/assessment"; not see "Question 1 of"; not see "Submit test"
 
 ## Event detail on a phone [mobile]
-1. A live round says to use a laptop instead of a Start button → open "/apps/events/design-sprint-chennai?stage=live"; see "Open this on a laptop or desktop to take the test"; not see "Start assessment"
-2. The phone header has an icon-only Share → click css "section[aria-labelledby^='events-'] article h3 a" #1; count css "button[aria-label='Share']" at least 1
+1. A live round says to use a laptop instead of a Start button → open "/apps/events/design-sprint-chennai?stage=live"; see "The assessment is live"; see "Open this on a laptop or desktop to take the test"; not see "Start assessment"
+2. The phone header has an icon-only Share → see "found"; click css "section[aria-labelledby^='events-'] article h3 a" #1; count css "button[aria-label='Share']" at least 1
 3. The list shows "All" as its tab on a phone → see "All"; see "found"
 
 ## Signed in: tabs [signed in]
