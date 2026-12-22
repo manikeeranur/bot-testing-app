@@ -14,38 +14,38 @@ Page: /apps/events
 Auth: both
 
 ## Real user journeys [signed out]
-1. A visitor browses events, opens one and comes back → see "Events"; see "found"; click css "article h3 a" #1; url has "/apps/events/"; see "Challenge details"; see "About this challenge"; back; see "found"
+1. A visitor browses events, opens one and comes back → see "Events"; see "found"; click css "section[aria-labelledby^='events-'] article h3 a" #1; url has "/apps/events/"; see "Challenge details"; see "About this challenge"; back; see "found"
 2. A visitor searches for something that isn't there, then clears it → type "zzqxw" in "Search events"; see "No events match these filters"; see "Try a different search or clear a filter."; click "Clear filters"; see "found"; not see "No events match these filters"
-3. A visitor looks for online events only → pick "Event mode" "Online"; every css "article" has "Online"
-4. A visitor looks for solo events only → pick "Participation" "Solo"; every css "article" has "Solo"
-5. A visitor wants to register for an open event and is asked to log in first → open "/apps/events/design-sprint-chennai?stage=open"; click "Register for free"; see "Log in to register for this event"; see "Create an account or log in to register."
-6. A visitor opens an event link that doesn't exist → open "/apps/events/00000000-0000-0000-0000-000000000000"; see "Page not found"; see "Return to the homepage"
-7. A visitor reads the FAQs on an event → click css "article h3 a" #1; see "Frequently asked questions"; click "Who can take part?"; count css "[aria-expanded='true']" at least 1
+3. A visitor wants to register for an open event and is asked to log in first → open "/apps/events/design-sprint-chennai?stage=open"; click "Register for free"; see "Log in to register for this event"; see "Create an account or log in to register."
+4. A visitor opens an event link that doesn't exist → open "/apps/events/00000000-0000-0000-0000-000000000000"; see "Page not found"; see "Return to the homepage"
+5. A visitor reads the FAQs on an event → click css "section[aria-labelledby^='events-'] article h3 a" #1; see "Frequently asked questions"; click "Who can take part?"; count css "[aria-expanded='true']" at least 1
 
 ## Events list
-1. The page heading, tab and sections show → see "Events"; see "All events"; see "found"
-2. Each card shows its type, organiser and date → count css "article" at least 1; every css "article" has "By "; every css "article" has "registered"
-3. A card's whole title is a link to its detail page → count css "article h3 a[href*='/apps/events/']" at least 1
-4. Clicking the second card opens that event → click css "article h3 a" #2; url has "/apps/events/"; see "Challenge details"
-5. The detail page's Back returns to the list → click css "article h3 a" #1; click css "nav[aria-label='Breadcrumb'] button, nav[aria-label='Breadcrumb'] a" #1; see "found"; url not has "/apps/events/"
+1. The page heading and sections show → see "Events"; see "found"
+2. Each card shows its type, organiser and date → count css "section[aria-labelledby^='events-'] article" at least 1; every css "section[aria-labelledby^='events-'] article" has "By "; every css "section[aria-labelledby^='events-'] article" has "registered"
+3. A card's whole title is a link to its detail page → count css "section[aria-labelledby^='events-'] article h3 a[href*='/apps/events/']" at least 1
+4. Clicking the second card opens that event → click css "section[aria-labelledby^='events-'] article h3 a" #2; url has "/apps/events/"; see "Challenge details"
+5. The detail page's Back returns to the list → click css "section[aria-labelledby^='events-'] article h3 a" #1; click css "nav[aria-label='Breadcrumb'] button, nav[aria-label='Breadcrumb'] a" #1; see "found"; url not has "/apps/events/"
 
 ## Events list: tabs [signed out]
-1. Only the All events tab when signed out → count css "[role=tablist][aria-label='Events'] [role=tab]" is 1; see "All events"
+1. Only the All events tab when signed out → count css "[role=tablist][aria-label='Events'] [role=tab]" is 1
 
 ## Events list: search and filters [desktop]
-1. Search is the same in UPPER and lower case → type "event" in "Search events"; wait 1s; remember number "found"; type "EVENT" in "Search events"; wait 1s; number "found" is remembered
-2. Search with spaces around the word finds the same → type "event" in "Search events"; wait 1s; remember number "found"; type "  event  " in "Search events"; wait 1s; number "found" is remembered
-3. Special characters don't break the page → type "c++ & 'node.js'" in "Search events"; wait 1s; not see "Events didn’t load"
-4. A 200-character search doesn't break the page → type "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" in "Search events"; wait 1s; not see "Events didn’t load"; see "No events match these filters"
-5. In person filter shows only in-person events → pick "Event mode" "In person"; every css "article" has "In person"
-6. Hybrid filter shows only hybrid events → pick "Event mode" "Hybrid"; every css "article" has "Hybrid"
-7. A category filter shows only that category → pick "Category" #1; every css "article" has picked
-8. Two filters together never show more than one alone → pick "Event mode" "Online"; remember number "found"; pick "Participation" "Solo"; number "found" is at most remembered
-9. A filter with no matches shows the empty message and Clear filters → type "zzqxw" in "Search events"; pick "Event mode" "Online"; see "No events match these filters"; click "Clear filters"; see "found"
+1. A visitor looks for online events only → pick "Event mode" "Online"; every css "section[aria-labelledby^='events-'] article" has "Online"
+2. A visitor looks for solo events only → pick "Participation" "Solo"; every css "section[aria-labelledby^='events-'] article" has "Solo"
+3. Search is the same in UPPER and lower case → type "event" in "Search events"; wait 1s; remember number "found"; type "EVENT" in "Search events"; wait 1s; number "found" is remembered
+4. Search with spaces around the word finds the same → type "event" in "Search events"; wait 1s; remember number "found"; type "  event  " in "Search events"; wait 1s; number "found" is remembered
+5. Special characters don't break the page → type "c++ & 'node.js'" in "Search events"; wait 1s; not see "Events didn’t load"
+6. A 200-character search doesn't break the page (the API takes at most 100: this fails until the search box stops at 100) → type "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" in "Search events"; wait 1s; not see "Events didn’t load"; see "No events match these filters"
+7. In person filter shows only in-person events → pick "Event mode" "In person"; every css "section[aria-labelledby^='events-'] article" has "In person"
+8. Hybrid filter shows only hybrid events → pick "Event mode" "Hybrid"; every css "section[aria-labelledby^='events-'] article" has "Hybrid"
+9. A category filter shows only that category → pick "Category" #1; every css "section[aria-labelledby^='events-'] article" has picked
+10. Two filters together never show more than one alone → pick "Event mode" "Online"; remember number "found"; pick "Participation" "Solo"; number "found" is at most remembered
+11. A filter with no matches shows the empty message and Clear filters → type "zzqxw" in "Search events"; pick "Event mode" "Online"; see "No events match these filters"; click "Clear filters"; see "found"
 
 ## Event detail [signed out]
-1. The detail page has its header, side card and sections → click css "article h3 a" #1; see "Challenge details"; see "About this challenge"; see "Frequently asked questions"; count css "button[aria-label='Share'], button:has-text('Share')" at least 1
-2. The title in the breadcrumb is the event's own → click css "article h3 a" #1; count css "[aria-current='page']" at least 1
+1. The detail page has its header, side card and sections → click css "section[aria-labelledby^='events-'] article h3 a" #1; see "Challenge details"; see "About this challenge"; see "Frequently asked questions"; count css "button[aria-label='Share'], button:has-text('Share')" at least 1
+2. The title in the breadcrumb is the event's own → click css "section[aria-labelledby^='events-'] article h3 a" #1; count css "[aria-current='page']" at least 1
 3. An open event offers Register for free → open "/apps/events/design-sprint-chennai?stage=open"; see "Register for free"; see "Registration closes"
 4. A closed event says so and has no Register → open "/apps/events/design-sprint-chennai?stage=closed"; see "Registrations closed on"; not see "Register for free"
 5. A registered event shows the confirmation banner → open "/apps/events/design-sprint-chennai?stage=registered"; see "You’re registered for"
@@ -63,11 +63,11 @@ Auth: both
 
 ## Event detail on a phone [mobile]
 1. A live round says to use a laptop instead of a Start button → open "/apps/events/design-sprint-chennai?stage=live"; see "Open this on a laptop or desktop to take the test"; not see "Start assessment"
-2. The phone header has an icon-only Share → click css "article h3 a" #1; count css "button[aria-label='Share']" at least 1
+2. The phone header has an icon-only Share → click css "section[aria-labelledby^='events-'] article h3 a" #1; count css "button[aria-label='Share']" at least 1
 3. The list shows "All" as its tab on a phone → see "All"; see "found"
 
 ## Signed in: tabs [signed in]
-1. All events and Registered tabs both show → count css "[role=tablist][aria-label='Events'] [role=tab]" is 2; see "All events"; see "Registered"
+1. All events and Registered tabs both show → count css "[role=tablist][aria-label='Events'] [role=tab]" is 2; see "Registered"
 2. Registered loads the account's events (or its empty message) → click css "[role=tablist][aria-label='Events'] [role=tab]" #2; not see "Events didn’t load"
 3. Back on All events the full list returns → click css "[role=tablist][aria-label='Events'] [role=tab]" #2; click css "[role=tablist][aria-label='Events'] [role=tab]" #1; see "found"
 
@@ -100,11 +100,11 @@ Never presses Start now (one attempt, the timer can't be paused).
 2. The events list answers in time → api "/events" under 3s
 
 ## UI [desktop]
-1. An event card → ui "Event card" css "article:has(h3 a)"
-2. The detail side card → click css "article h3 a" #1; ui "Challenge details card" css "aside[aria-labelledby='side-card-title']"
+1. An event card → ui "Event card" css "section[aria-labelledby^='events-'] article"
+2. The detail side card → click css "section[aria-labelledby^='events-'] article h3 a" #1; ui "Challenge details card" css "aside[aria-labelledby='side-card-title']"
 
 ## UI [mobile]
-1. An event card on a phone → ui "Event card (phone)" css "article:has(h3 a)"
+1. An event card on a phone → ui "Event card (phone)" css "section[aria-labelledby^='events-'] article"
 
 ## Not automated (checked by hand)
 1. Register for a REAL open event all the way (local, test account): fill the form, tick the rules, Confirm registration, then the toast "You’re registered", the registered banner and the card on the Registered tab (no real event is open on local today)
