@@ -213,7 +213,41 @@ Each line gives one picture of that part of the page with every piece numbered, 
 3. Saved past its last page moves back to a page that has jobs → open "/apps/jobs?tab=saved&page=9999"; url not has "page=9999"
 4. Applied past its last page shows the empty message → open "/apps/jobs?tab=applied&page=9999"; see "You haven't applied to any jobs yet"; see "Jobs you apply to show up here with their status."
 
+## Signed in: tabs [signed in] [desktop]
+1. All shows the job list → click "All"; see "jobs found"; not see "Sign in to see your jobs"
+2. Recommended jobs opens without asking to sign in → click "Recommended jobs"; url has "tab=recommended"; not see "Sign in to see your jobs"; not see "We couldn't load jobs"
+3. Applied loads the account's applications → click "Applied"; url has "tab=applied"; not see "Sign in to see your jobs"; not see "We couldn't load jobs"
+4. Saved loads the account's saved jobs → click "Saved"; url has "tab=saved"; not see "Sign in to see your jobs"; not see "We couldn't load jobs"
+5. Reload keeps the Saved tab → click "Saved"; reload; url has "tab=saved"; not see "Sign in to see your jobs"
+
+## Signed in: save [signed in] [desktop] [local]
+Saving is a real change on the account; each condition puts it back. Assumes the first job in the list isn't saved yet.
+1. Save from the job panel, then unsave: the button flips both ways → click css "button.line-clamp-2" #1; see "About job"; click css "article button:has-text('Save job')"; count css "article button:has-text('Saved')" is 1; click css "article button:has-text('Saved')"; count css "article button:has-text('Save job')" is 1; not see "We couldn't update your saved jobs"
+2. Saving in the panel also marks the card in the list → click css "button.line-clamp-2" #1; click css "article button:has-text('Save job')"; count css "button[aria-label='Remove from saved']" at least 1; click css "article button:has-text('Saved')"
+3. A saved job is still saved after a reload → click css "button.line-clamp-2" #1; click css "article button:has-text('Save job')"; reload; click css "button.line-clamp-2" #1; count css "article button:has-text('Saved')" is 1; click css "article button:has-text('Saved')"
+4. A saved job shows up on the Saved tab, and Remove from saved takes it out → click css "button.line-clamp-2" #1; click css "article button:has-text('Save job')"; click "Saved"; not see "You haven't saved any jobs yet"; click css "button[aria-label='Remove from saved']" #1; not see "We couldn't update your saved jobs"
+5. Save from the card's bookmark, then unsave from the same card → click css "button[aria-label='Save job']" #1; count css "button[aria-label='Remove from saved']" at least 1; click css "button[aria-label='Remove from saved']" #-1; not see "We couldn't update your saved jobs"
+
+## Signed in: quick apply form [signed in] [desktop]
+Checks only, nothing is sent. Needs the first job in the list to be a Quick apply job (an "Apply on company site" one leaves these UNCLEAR).
+1. Quick apply opens the form with the account's details → click css "button.line-clamp-2" #1; click css "article button:has-text('Quick apply')"; see "Your details"; see "Full name"; see "Email"; see "Mobile number"; see "Steps"
+2. An empty name is refused → click css "button.line-clamp-2" #1; click css "article button:has-text('Quick apply')"; type "" in "Full name"; click "Next"; see "Enter your name."
+3. A bad email is refused → click css "button.line-clamp-2" #1; click css "article button:has-text('Quick apply')"; type "qa.bot@" in "Email"; click "Next"; see "Enter a valid email address."
+4. A 9-digit mobile is refused → click css "button.line-clamp-2" #1; click css "article button:has-text('Quick apply')"; type "900000000" in "Mobile number"; click "Next"; see "Enter a 10-digit mobile number."
+5. Fixing the name clears its error → click css "button.line-clamp-2" #1; click css "article button:has-text('Quick apply')"; type "" in "Full name"; click "Next"; see "Enter your name."; type "QA Bot Test" in "Full name"; not see "Enter your name."
+6. Valid details go on to the resume step, and Back returns → click css "button.line-clamp-2" #1; click css "article button:has-text('Quick apply')"; type "QA Bot Test" in "Full name"; type "qa.bot.test@example.com" in "Email"; type "9000000000" in "Mobile number"; click "Next"; see "Resume"; click "Back"; see "Your details"; value "Full name" is "QA Bot Test"
+7. Close shuts the form → click css "button.line-clamp-2" #1; click css "article button:has-text('Quick apply')"; see "Your details"; click css "button[aria-label='Close']"; not see "Your details"
+8. Escape shuts the form → click css "button.line-clamp-2" #1; click css "article button:has-text('Quick apply')"; see "Your details"; press "Escape"; not see "Your details"
+
+## Signed in: apply for real [signed in] [desktop] [local]
+Really applies (local only, test account). Needs the first job to be Quick apply (1) or Apply on company site (2); the other one is left UNCLEAR.
+1. Quick apply all the way: success, then the job is on the Applied tab → click css "button.line-clamp-2" #1; click css "article button:has-text('Quick apply')"; type "QA Bot Test" in "Full name"; type "qa.bot.test@example.com" in "Email"; type "9000000000" in "Mobile number"; click "Next"; click "Next" if there; click "Submit application"; see "You have successfully applied"; see "Find it any time in the Applied tab."; click "Back to jobs"; click "Applied"; not see "You haven't applied to any jobs yet"
+2. Apply on company site opens the employer's page, and the button turns into Applied → click css "button.line-clamp-2" #1; click css "article button:has-text('Apply on company site')" opens "http"; count css "article button:has-text('Applied'), article :text-is('Applied')" at least 1
+
+## Signed in on a phone [mobile] [signed in]
+1. The menu has no Signup or Login → click "Menu"; not see "Signup"; not see "Login"
+2. A card opens the job, with Save → click css "button.line-clamp-2" #1; see "Back to jobs"; see "About job"; count css "button:has-text('Save job'), button:has-text('Saved')" at least 1
+
 ## Not automated (checked by hand)
 1. Quick apply validation messages (name, email, 10-digit mobile, resume) — never submitted on live
-2. Apply on company site opens the employer's page and the button turns into Applied (signed in)
-3. Copy link puts the job's own /apps/jobs/<id> link on the clipboard
+2. Copy link puts the job's own /apps/jobs/<id> link on the clipboard
