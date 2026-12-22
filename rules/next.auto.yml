@@ -133,7 +133,7 @@ pages:
       - label: Search by name
         placeholder: Search by name
         kind: Input
-        from: src/components/pages/apps-event-detail/result/leaderboard-popup.tsx:61
+        from: src/components/pages/apps-event-detail/result/leaderboard-popup.tsx:59
   /apps/events/[id]/assessment:
     fields:
       - label: Language
@@ -167,12 +167,12 @@ pages:
       - label: Search by name
         placeholder: Search by name
         kind: Input
-        from: src/components/pages/apps-event-detail/result/leaderboard-popup.tsx:61
+        from: src/components/pages/apps-event-detail/result/leaderboard-popup.tsx:59
   /apps/events/[id]/submission:
     fields:
       - placeholder: https://
         kind: Input
-        from: src/components/pages/apps-event-submission/live-submission.tsx:105
+        from: src/components/pages/apps-event-submission/live-submission.tsx:136
       - label: I built this during the hackathon. Open-source libraries and APIs are credited in the README.
         kind: Checkbox
         from: src/components/pages/apps-event-submission/submission-form.tsx:119

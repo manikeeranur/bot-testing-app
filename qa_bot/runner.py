@@ -2770,7 +2770,14 @@ def wait_for_sign_in(context, env, base):
             safe(lambda: pg.evaluate("() => document.getElementById('qa-bot-login')?.remove()"))
     def open_login(pg):
         # The Next.js app opens its login box on this window event; any other page: click its Log in / Sign in button.
-        if pg is None or safe(lambda: pg.locator('[role=dialog]:visible').count(), 0):
+        if pg is None:
+            return
+        # a dialog left over from the signed-out checks is not the login box: close it first
+        if safe(lambda: pg.locator('[role=dialog]:visible').count(), 0) and not safe(
+                lambda: pg.locator('[role=dialog]:visible').filter(has_text=re.compile(r'sign\s*up|log\s*in|otp|verif', re.I)).count(), 0):
+            safe(lambda: pg.keyboard.press('Escape'))
+            safe(lambda: pg.wait_for_timeout(500))
+        if safe(lambda: pg.locator('[role=dialog]:visible').count(), 0):
             return
         safe(lambda: pg.evaluate("(d) => window.dispatchEvent(new CustomEvent('impacteers-open-login', {detail: d}))",
                                  {'redirectUrl': urlsplit(pg.url).path}))
@@ -2801,12 +2808,17 @@ def wait_for_sign_in(context, env, base):
                 pass
         threading.Thread(target=read, daemon=True).start()
     until = time.time() + 15 * 60
+    reopen = time.time() + 10
     while time.time() < until:
         if is_in():
             hide_banner()
             log(f'[{env}] Signed in — starting the checks.')
             return True
         show_banner()  # a page change (the login form, OTP) drops it, so put it back
+        if time.time() > reopen:
+            # the page may not have been ready for the first try, or the box was closed: open it again (no-op while it's open)
+            reopen = time.time() + 10
+            open_login((safe(lambda: context.pages, []) or [None])[0])
         if entered.is_set() and not is_in():
             # signed-in checks only ever run signed in: Enter without a login doesn't start them
             entered.clear()
@@ -3072,6 +3084,13 @@ def run(argv) -> int:
                         context = shared
                     if auth == 'in':
                         pg = context.pages[0] if context.pages else context.new_page()
+                        # Whatever the signed-out checks left in this window must not carry into the login: e.g. a guest's
+                        # mock interview setup (IndexedDB) starts an interview by itself, spending a credit, once signed in.
+                        safe(lambda: pg.goto(base))
+                        safe(lambda: pg.evaluate("""async () => {
+                            try { localStorage.clear(); sessionStorage.clear(); } catch {}
+                            try { for (const d of (await indexedDB.databases?.()) || []) if (d.name) indexedDB.deleteDatabase(d.name); } catch {}
+                        }"""))
                         safe(lambda: pg.goto(base + (path_arg if path_arg and path_arg != 'all' else proj['defaultPath'])))
                         ok = wait_for_sign_in(context, env, base)
                         if not ok:
