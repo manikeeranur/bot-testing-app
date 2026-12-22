@@ -370,11 +370,23 @@ pages:
       - label: Email address
         placeholder: you@example.com
         kind: config
-        from: src/components/pages/apps-my-profile/identifier-change-modal/data.ts:22
+        from: src/components/pages/apps-my-profile/identifier-change-modal/data.ts:23
       - label: New mobile number
-        placeholder: +91 98765 43210
+        placeholder: Enter your new mobile number
         kind: config
-        from: src/components/pages/apps-my-profile/identifier-change-modal/data.ts:29
+        from: src/components/pages/apps-my-profile/identifier-change-modal/data.ts:30
+      - label: Mobile number
+        placeholder: Enter mobile number
+        kind: config
+        from: src/components/pages/apps-my-profile/identifier-change-modal/data.ts:39
+      - label: New email address
+        placeholder: Enter your new email address
+        kind: config
+        from: src/components/pages/apps-my-profile/identifier-change-modal/data.ts:49
+      - label: Email ID
+        placeholder: Enter your email ID
+        kind: config
+        from: src/components/pages/apps/onboarding-modal/data.ts:278
   /apps/mock-interview:
     fields:
       - label: Target role
@@ -399,11 +411,19 @@ pages:
       - label: Email address
         placeholder: you@example.com
         kind: config
-        from: src/components/pages/apps-my-profile/identifier-change-modal/data.ts:22
+        from: src/components/pages/apps-my-profile/identifier-change-modal/data.ts:23
       - label: New mobile number
-        placeholder: +91 98765 43210
+        placeholder: Enter your new mobile number
         kind: config
-        from: src/components/pages/apps-my-profile/identifier-change-modal/data.ts:29
+        from: src/components/pages/apps-my-profile/identifier-change-modal/data.ts:30
+      - label: Mobile number
+        placeholder: Enter mobile number
+        kind: config
+        from: src/components/pages/apps-my-profile/identifier-change-modal/data.ts:39
+      - label: New email address
+        placeholder: Enter your new email address
+        kind: config
+        from: src/components/pages/apps-my-profile/identifier-change-modal/data.ts:49
       - label: First Name
         placeholder: First name
         kind: Input
@@ -442,6 +462,10 @@ pages:
       - placeholder: e.g. SQL, Figma, Java
         kind: Input
         from: src/components/pages/apps-my-profile/skills/index.tsx:101
+      - label: Email ID
+        placeholder: Enter your email ID
+        kind: config
+        from: src/components/pages/apps/onboarding-modal/data.ts:278
       - label: Current Status
         placeholder: Select Status
         kind: config
@@ -702,8 +726,20 @@ pages:
       - label: Email address
         placeholder: you@example.com
         kind: config
-        from: src/components/pages/apps-my-profile/identifier-change-modal/data.ts:22
+        from: src/components/pages/apps-my-profile/identifier-change-modal/data.ts:23
       - label: New mobile number
-        placeholder: +91 98765 43210
+        placeholder: Enter your new mobile number
         kind: config
-        from: src/components/pages/apps-my-profile/identifier-change-modal/data.ts:29
+        from: src/components/pages/apps-my-profile/identifier-change-modal/data.ts:30
+      - label: Mobile number
+        placeholder: Enter mobile number
+        kind: config
+        from: src/components/pages/apps-my-profile/identifier-change-modal/data.ts:39
+      - label: New email address
+        placeholder: Enter your new email address
+        kind: config
+        from: src/components/pages/apps-my-profile/identifier-change-modal/data.ts:49
+      - label: Email ID
+        placeholder: Enter your email ID
+        kind: config
+        from: src/components/pages/apps/onboarding-modal/data.ts:278
