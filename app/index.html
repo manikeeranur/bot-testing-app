@@ -640,7 +640,17 @@ const syncAuthFile = () => {
   $('#auth-hint').textContent = AUTH_HINT[state.auth];
  
 };
-$('#cond').addEventListener('change', () => { syncAuthFile(); updateCmd(); });
+// A conditions file runs on its own "Page:": show that page in "What to test" (added to the list if it isn't there).
+function syncPageToFile() {
+  const page = (CFG.conditionPages || {})[$('#cond').value];
+  if (!page) return;
+  if (state.scope !== 'page') $('#scope button[data-v="page"]').click();
+  const sel = $('#page');
+  if (![...sel.options].some((o) => o.value === page)) sel.prepend(h('option', { value: page }, page));
+  sel.value = page;
+  $('#custom').hidden = true;
+}
+$('#cond').addEventListener('change', () => { syncPageToFile(); syncAuthFile(); updateCmd(); });
 $('#cond-pick').addEventListener('change', async (e) => {
   const f = e.target.files[0]; e.target.value = '';
   if (!f) return;
@@ -649,8 +659,8 @@ $('#cond-pick').addEventListener('change', async (e) => {
   try {
     await api('/api/rules/' + encodeURIComponent(name), { method: 'PUT', body: await f.text() });
     const cfg = await api('/api/config');
-    CFG.rules = cfg.rules; CFG.conditions = cfg.conditions;
-    drawConditions(cfg.conditions || [], name); syncAuthFile();
+    CFG.rules = cfg.rules; CFG.conditions = cfg.conditions; CFG.conditionPages = cfg.conditionPages;
+    drawConditions(cfg.conditions || [], name); syncPageToFile(); syncAuthFile(); updateCmd();
   } catch (ex) { err.textContent = ex.message; err.hidden = false; }
 });
 

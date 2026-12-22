@@ -432,7 +432,16 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/config" and method == "GET":
             rules_files = sorted(f for f in os.listdir(RULES) if (f.endswith(".yml") and not f.endswith(".fields.yml")) or f.endswith(".md")) if RULES.exists() else []
             conditions = [f for f in rules_files if f.endswith(".md")]
-            return self.send(200, {"projects": targets(), "resumes": resumes(), "rules": rules_files, "conditions": conditions, "run": run_state()})
+            # Each file's own "Page:" line, so the form shows the page a file really runs on.
+            from qa_bot.conditions import parse as parse_conditions
+            pages = {}
+            for f in conditions:
+                try:
+                    pages[f] = parse_conditions((RULES / f).read_text())["page"]
+                except Exception:
+                    pages[f] = None
+            return self.send(200, {"projects": targets(), "resumes": resumes(), "rules": rules_files, "conditions": conditions,
+                                   "conditionPages": pages, "run": run_state()})
 
         if path == "/api/run" and method == "POST":
             with lock:
